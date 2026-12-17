@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<!-- Generado por tools/build-standalone.mjs a partir de index.html y assets/. No editar a mano. -->
+<!-- Versión simple: solo la calculadora. Se edita directamente este archivo. -->
 <title>Dobla Tubos — calculadora de doblado de tubo</title>
 <meta name="description" content="Dale las medidas de tu tubo y la forma que necesitas: te devuelve la longitud de corte, la deducción de cada doblez, dónde marcar y los pasos para doblarlo, con la orientación de la boca de la dobladora en cada uno.">
 <meta name="color-scheme" content="light dark">
@@ -589,6 +589,10 @@ td.key { font-weight: 600; }
 
 .print-only { display: none; }
 
+
+/* Versión simple: sin portada, la calculadora empieza bajo la barra. */
+h1.brand-text { margin: 0; font-weight: inherit; line-height: inherit; letter-spacing: inherit; }
+@media screen { #app { padding-top: 24px; } }
 </style>
 </head>
 <body>
@@ -614,14 +618,9 @@ td.key { font-weight: 600; }
         <rect width="64" height="64" rx="14"/>
         <path d="M16 47V31a13 13 0 0 1 13-13h19" fill="none" stroke-width="8" stroke-linecap="round"/>
       </svg>
-      <span class="brand-text">Dobla&nbsp;Tubos</span>
+      <h1 class="brand-text">Dobla&nbsp;Tubos</h1>
     </a>
 
-    <nav class="topnav" aria-label="Secciones">
-      <a href="#app">Calculadora</a>
-      <a href="#guia">Cómo se calcula</a>
-      <a href="#taller">Notas de taller</a>
-    </nav>
 
     <div class="topbar-actions">
       <label class="unit-select">
@@ -638,20 +637,6 @@ td.key { font-weight: 600; }
     </div>
   </div>
 </header>
-
-<section class="hero no-print">
-  <div class="wrap">
-    <p class="eyebrow">Desarrollo, trazado y secuencia de doblado</p>
-    <h1>Dinos qué tubo tienes.<br><em>Te devolvemos el corte, las marcas y los pasos.</em></h1>
-    <p class="lede">
-      Elige tu tubo de la lista —de media pulgada, de tres cuartos, cuadrado…—, di
-      cuánto tubo tienes y qué medidas quieres que tenga la pieza terminada. Te
-      devuelve la longitud exacta a la que cortar, dónde marcar el tubo y los pasos
-      para doblarlo, indicando en cada uno hacia dónde tiene que quedar la boca de la
-      dobladora. En centímetros o en pulgadas, como prefieras.
-    </p>
-  </div>
-</section>
 
 <main id="app">
   <div class="wrap app">
@@ -936,160 +921,6 @@ td.key { font-weight: 600; }
   </div>
 </main>
 
-<!-- ====================================================== explicación ===== -->
-
-<section class="section no-print" id="guia">
-  <div class="wrap">
-    <div class="section-head">
-      <h2>Cómo se calcula</h2>
-      <p>
-        Un tubo doblado no mide lo que suman sus lados. En la curva el tubo recorre menos
-        camino que las dos esquinas teóricas, y esa diferencia es la que hay que restar
-        antes de cortar. Todo lo demás sale de ahí.
-      </p>
-    </div>
-
-    <div class="grid-2">
-      <div class="card">
-        <div class="card-head"><h2>Las cuatro fórmulas</h2></div>
-        <div class="card-body prose">
-          <div class="formula">
-            <span>retroceso  R = CLR · tan(θ / 2)</span>
-            <span>arco       A = CLR · θ<sub>rad</sub></span>
-            <span>deducción  D = 2R − A</span>
-            <span>corte      L = Σ cotas al vértice − Σ D</span>
-          </div>
-          <h3>Retroceso</h3>
-          <p>Distancia desde la esquina teórica hasta donde empieza a curvarse el tubo.
-            Es lo que hay que descontar a cada lado para saber dónde marcar.</p>
-          <h3>Arco</h3>
-          <p>Lo que mide el eje del tubo dentro de la curva. En tubo la fibra neutra se toma
-            en el centro, así que el radio del cálculo es el radio al eje y no hace falta
-            factor K.</p>
-          <h3>Deducción</h3>
-          <p>Lo que sobra al sumar los lados como si fueran esquinas vivas. Un doblez de 90°
-            sobre un radio de 7,6 cm se lleva 3,3 cm: si cortas sumando los lados, la pieza
-            te sale así de larga.</p>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="card-head"><h2>Cotas al vértice y a la tangente</h2></div>
-        <div class="card-body prose">
-          <p>Un plano puede acotar los tramos de dos maneras y confundirlas estropea la pieza:</p>
-          <ul>
-            <li><b>Al vértice</b>: hasta la esquina donde se cortarían los ejes de los dos
-              tramos si no hubiera curva. Es lo más común en planos.</li>
-            <li><b>A la tangente</b>: el tramo recto de verdad, de donde acaba una curva a
-              donde empieza la siguiente. Es lo que mides con la cinta sobre la pieza.</li>
-          </ul>
-          <p>La diferencia entre una y otra es el retroceso de cada doblez contiguo.
-            La calculadora convierte entre las dos sin cambiar la pieza, y la tabla de
-            marcas te da siempre la cota desde los dos extremos para verificarla dos veces.</p>
-          <h3>El giro del tubo</h3>
-          <p>Si dos dobleces no están en el mismo plano, entre uno y otro hay que girar el
-            tubo sobre su eje. Ese giro no se deduce de las cotas: se indica aparte, en el
-            reloj de cada paso, midiendo desde una raya recta trazada a lo largo del tubo
-            antes de empezar. Es el error más caro de esta faena, porque no se ve hasta que
-            la pieza ya está doblada.</p>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="section no-print" id="taller">
-  <div class="wrap">
-    <div class="section-head">
-      <h2>Notas de taller</h2>
-      <p>La geometría es exacta para el radio que le des. El comportamiento del material
-        en tu máquina, no: eso se calibra doblando.</p>
-    </div>
-
-    <div class="grid-2">
-      <div class="card">
-        <div class="card-head"><h2>Calibrar antes de cortar la buena</h2></div>
-        <div class="card-body prose">
-          <ol style="padding-left:1.15em; display:grid; gap:8px; color:var(--text-soft); font-size:.93rem">
-            <li>Corta un recorte del mismo tubo y traza una raya recta a lo largo.</li>
-            <li>Marca a una distancia cómoda y dobla a 90° siguiendo los pasos.</li>
-            <li>Mide el ángulo que queda al soltar. Si son 87°, sube la recuperación
-              elástica hasta que el sobredoblado te dé los 90°.</li>
-            <li>Mide los dos lados de la probeta y compáralos con lo que dice la tabla.
-              Si el desarrollo real no cuadra, corrige con la <b>corrección de arco</b>:
-              en positivo si te falta tubo, en negativo si te sobra.</li>
-            <li>Repite el doblez de prueba. Cuando cuadre, ya puedes cortar la pieza buena.</li>
-          </ol>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="card-head"><h2>Si doblas con una manual de conduit</h2></div>
-        <div class="card-body prose">
-          <h3>El levantamiento permisible manda</h3>
-          <p>En una dobladora manual no se trabaja por radio sino por <b>levantamiento
-            permisible</b>, el take-up: lo que se le resta a la altura del stub para saber
-            dónde poner la flecha. Con una Truper DOTU-75100, de 200 mm, una pata de 300 mm
-            se marca a 100 mm del extremo y ahí va la flecha. La página deduce el radio de
-            ese número.</p>
-          <h3>Las marcas del zapato</h3>
-          <p>La <b>flecha</b> indica dónde empieza el doblez: es la que se usa para el doblez
-            simple, los cambios de nivel, los dobleces en «S» y los extremos del ensillado, y
-            es la referencia con la que trabaja esta página. La <b>flecha del marcado de 30°</b>
-            señala el ras del muro. La <b>escala en grados</b>, con 30°, 45°, 60° y 90° en alto
-            relieve, sirve para leer el ángulo mientras doblas: se para cuando la parte
-            inferior del tubo se alinea con la marca lateral.</p>
-          <h3>Saltos y ensillados</h3>
-          <p>La distancia entre las dos marcas de un salto es la altura por el
-            <b>multiplicador</b>: 2 a 30°, 1,4 a 45° y 1,2 a 60°. El ensillado de tres dobleces
-            —45° al centro y dos opuestos de 22,5°— pone las marcas laterales a unas 2,5 veces
-            la altura del obstáculo. En los dos casos el tubo <b>se acorta</b> al subir: esa
-            compensación sale indicada y hay que correr la marca hacia fuera, o la pieza queda
-            corta.</p>
-          <h3>Al aire o sobre el piso</h3>
-          <p>El instructivo pide doblar al aire sólo el tubo ligero de 1/2". El de 3/4" y 1",
-            y todo el pesado, se dobla <b>sobre el piso</b>, con el extremo del maneral bien
-            apoyado para que no resbale.</p>
-          <h3>Que no se corra el tubo</h3>
-          <p>Mantén carga constante sobre el pie de apoyo durante todo el doblez. Si el tubo
-            patina sobre el zapato, el ángulo sale bien pero la marca ya no está donde debía,
-            y eso no lo arregla ningún cálculo.</p>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="card-head"><h2>Límites que conviene respetar</h2></div>
-        <div class="card-body prose">
-          <h3>Radio mínimo</h3>
-          <p>Por debajo de unas 2 veces el diámetro (más en inoxidable y cromoly) el tubo
-            se arruga por dentro y se aplana por fuera si no llevas mandril. La calculadora
-            avisa según el material.</p>
-          <h3>Pared</h3>
-          <p>Con una relación diámetro/espesor por encima de 30:1 el tubo colapsa con
-            facilidad. Baja el radio del dado o pon mandril.</p>
-          <h3>Agarre</h3>
-          <p>La mordaza necesita tubo recto suficiente antes del doblez. Si a la pieza no le
-            sobra, dobla con material de más y recorta al final: sale más barato que
-            repetirla.</p>
-          <h3>Lo que esto no es</h3>
-          <p>Los avisos son reglas de taller orientativas, no un cálculo estructural ni una
-            hoja de proceso homologada. Comprueba siempre la primera pieza.</p>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<footer class="footer no-print">
-  <div class="wrap">
-    <p>
-      <b>Dobla Tubos</b> — calculadora de desarrollo, trazado y secuencia de doblado de tubo.
-      Sitio estático: todo el cálculo ocurre en tu navegador y los datos se quedan en tu
-      dispositivo.
-    </p>
-    <p>Comprueba siempre la primera pieza antes de cortar el resto.</p>
-  </div>
-</footer>
 
 <script>
 /*
