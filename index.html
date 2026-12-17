@@ -1,0 +1,3315 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- Generado por tools/build-standalone.mjs a partir de index.html y assets/. No editar a mano. -->
+<title>Dobla Tubos — calculadora de doblado de tubo</title>
+<meta name="description" content="Dale las medidas de tu tubo y la forma que necesitas: te devuelve la longitud de corte, la deducción de cada doblez, dónde marcar y los pasos para doblarlo, con la orientación de la boca de la dobladora en cada uno.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#faf9f5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1f1e1d" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23d97757'/%3E%3Cpath d='M16 47V31a13 13 0 0 1 13-13h19' fill='none' stroke='%23fff' stroke-width='8' stroke-linecap='round'/%3E%3C/svg%3E">
+<!--
+  El ?v= no es decorativo: sin él el navegador puede quedarse con un app.js de
+  una versión anterior y servirlo junto a este index, que ya no tiene los mismos
+  elementos. El resultado es una página muerta. Al publicar un cambio en
+  assets/, sube el número.
+-->
+<style>
+/* Dobla Tubos — hoja de estilos única. Sin dependencias ni compilación. */
+
+/* ------------------------------------------------------------------ base -- */
+
+:root {
+  --bg: #faf9f5;
+  --bg-tint: #f3f1ea;
+  --surface: #ffffff;
+  --surface-2: #f6f4ee;
+  --border: #e4e0d5;
+  --border-strong: #d3cec0;
+  --text: #1f1e1d;
+  --text-soft: #4a4741;
+  --muted: #757066;
+  --accent: #d97757;
+  --accent-ink: #b8552f;
+  --accent-wash: #fbeee7;
+  --ok: #4f7a52;
+  --warn: #a9762a;
+  --warn-wash: #fdf3e2;
+  --error: #b4453a;
+  --error-wash: #fdeeec;
+  --shadow: 0 1px 2px rgba(31, 30, 29, .04), 0 8px 24px -16px rgba(31, 30, 29, .28);
+
+  --serif: ui-serif, Georgia, "Iowan Old Style", "Times New Roman", serif;
+  --sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+          "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+
+  --r-sm: 8px;
+  --r: 12px;
+  --r-lg: 18px;
+  --wrap: 1180px;
+}
+
+:root[data-theme="dark"] {
+  --bg: #1f1e1d;
+  --bg-tint: #26251f;
+  --surface: #272725;
+  --surface-2: #303030;
+  --border: #3b3a37;
+  --border-strong: #4c4a45;
+  --text: #f2f0ea;
+  --text-soft: #dbd8d0;
+  --muted: #a19c93;
+  --accent: #e08a6c;
+  --accent-ink: #f0b096;
+  --accent-wash: #38281f;
+  --ok: #8fb894;
+  --warn: #e0b06a;
+  --warn-wash: #34291a;
+  --error: #e5877c;
+  --error-wash: #37211f;
+  --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 10px 30px -20px rgba(0, 0, 0, .8);
+}
+
+* { box-sizing: border-box; }
+
+/* Varias reglas de este archivo dan `display` a elementos que también se ocultan
+   con el atributo `hidden`, y el display gana. Esto lo zanja. */
+[hidden] { display: none !important; }
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.6;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { animation-duration: .001ms !important; transition-duration: .001ms !important; }
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--serif);
+  font-weight: 500;
+  line-height: 1.18;
+  letter-spacing: -.015em;
+  margin: 0;
+}
+
+p { margin: 0 0 1em; }
+p:last-child { margin-bottom: 0; }
+
+a { color: inherit; }
+
+.wrap {
+  width: 100%;
+  max-width: var(--wrap);
+  margin-inline: auto;
+  padding-inline: 20px;
+}
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+.skip {
+  position: absolute; left: -999px; top: 8px; z-index: 100;
+  background: var(--accent); color: #fff; padding: 10px 16px;
+  border-radius: var(--r-sm); text-decoration: none;
+}
+.skip:focus { left: 12px; }
+
+/* Aviso de arranque fallido. Va con colores propios y sin depender de nada más,
+   porque justo entonces puede que el resto de la página no esté en pie. */
+.boot-error {
+  background: var(--error-wash);
+  border-bottom: 1px solid var(--error);
+  color: var(--text);
+  padding: 16px 0;
+  font-size: .92rem;
+}
+.boot-error b { display: block; margin-bottom: 4px; }
+.boot-error p { margin: 0 0 12px; color: var(--text-soft); max-width: 70ch; }
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* --------------------------------------------------------------- topbar --- */
+
+.topbar {
+  position: sticky; top: 0; z-index: 40;
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter: saturate(1.6) blur(12px);
+  border-bottom: 1px solid var(--border);
+}
+
+.topbar-in {
+  display: flex; align-items: center; gap: 16px;
+  min-height: 62px;
+}
+
+.brand {
+  display: inline-flex; align-items: center; gap: 10px;
+  text-decoration: none; font-weight: 600; letter-spacing: -.01em;
+  margin-right: auto;
+}
+.brand-mark { width: 28px; height: 28px; flex: none; }
+.brand-mark rect { fill: var(--accent); }
+.brand-mark path { stroke: #fff; }
+.brand-text { font-family: var(--serif); font-size: 1.12rem; }
+
+.topnav { display: none; gap: 4px; }
+.topnav a {
+  padding: 7px 12px; border-radius: 999px; text-decoration: none;
+  color: var(--muted); font-size: .9rem;
+}
+.topnav a:hover { color: var(--text); background: var(--surface-2); }
+
+.topbar-actions { display: flex; align-items: center; gap: 8px; }
+
+@media (min-width: 860px) { .topnav { display: flex; } }
+
+.icon-btn {
+  display: grid; place-items: center;
+  width: 38px; height: 38px; flex: none;
+  border: 1px solid var(--border); border-radius: 10px;
+  background: var(--surface); color: var(--text-soft);
+  cursor: pointer;
+}
+.icon-btn:hover { border-color: var(--border-strong); color: var(--text); }
+.icon-btn svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.7; }
+.icon-btn .i-moon { display: none; }
+:root[data-theme="dark"] .icon-btn .i-sun { display: none; }
+:root[data-theme="dark"] .icon-btn .i-moon { display: block; }
+
+/* ----------------------------------------------------------------- hero --- */
+
+.hero { padding: 52px 0 28px; }
+
+.eyebrow {
+  font-size: .78rem; letter-spacing: .1em; text-transform: uppercase;
+  color: var(--accent-ink); font-weight: 600; margin-bottom: 14px;
+}
+
+.hero h1 {
+  font-size: clamp(2rem, 6.2vw, 3.35rem);
+  max-width: 20ch;
+}
+.hero h1 em { font-style: italic; color: var(--muted); }
+
+.lede {
+  margin-top: 18px;
+  max-width: 62ch;
+  color: var(--text-soft);
+  font-size: clamp(1rem, 2.4vw, 1.12rem);
+}
+
+/* ----------------------------------------------------------------- grid --- */
+
+.app {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  padding-bottom: 56px;
+  align-items: start;
+}
+
+@media (min-width: 1040px) {
+  .app { grid-template-columns: minmax(0, 480px) minmax(0, 1fr); gap: 26px; }
+  .app-out { position: sticky; top: 78px; }
+}
+
+.stack { display: grid; gap: 20px; align-content: start; }
+
+/* ---------------------------------------------------------------- cards --- */
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+
+.card > summary,
+.card-head {
+  display: flex; align-items: center; gap: 10px;
+  padding: 16px 18px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-2);
+}
+
+.card-head h2, .card > summary h2 {
+  font-size: 1.02rem; font-family: var(--sans); font-weight: 600;
+  letter-spacing: 0;
+}
+.card-head .step-no {
+  display: grid; place-items: center;
+  width: 24px; height: 24px; flex: none; border-radius: 7px;
+  background: var(--accent); color: #fff;
+  font-size: .8rem; font-weight: 600; font-family: var(--sans);
+}
+.card-head .head-note { margin-left: auto; color: var(--muted); font-size: .82rem; }
+
+.card-body { padding: 18px; display: grid; gap: 16px; }
+
+details.card > summary { cursor: pointer; list-style: none; }
+details.card > summary::-webkit-details-marker { display: none; }
+details.card > summary::after {
+  content: ""; margin-left: auto; width: 9px; height: 9px;
+  border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted);
+  transform: rotate(45deg); transition: transform .18s ease;
+}
+details.card[open] > summary::after { transform: rotate(-135deg); }
+
+/* -------------------------------------------------------------- campos ---- */
+
+.fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(148px, 1fr));
+  gap: 12px;
+}
+.fields.one { grid-template-columns: minmax(0, 1fr); }
+
+.field { display: grid; gap: 6px; min-width: 0; }
+
+.field > label,
+.legend {
+  font-size: .82rem; font-weight: 600; color: var(--text-soft);
+  display: flex; align-items: baseline; gap: 6px;
+}
+.field .unit-tag { color: var(--muted); font-weight: 400; font-size: .76rem; }
+
+.field .hint { font-size: .76rem; color: var(--muted); line-height: 1.45; }
+
+input[type="text"], input[type="number"], select, textarea {
+  width: 100%; min-width: 0;
+  font: inherit; font-size: 16px; /* evita el zoom automático en iOS */
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  padding: 10px 12px;
+  min-height: 44px;
+}
+input[type="number"] { font-family: var(--mono); font-size: 15px; }
+input:focus, select:focus { border-color: var(--accent); }
+
+select {
+  appearance: none;
+  background-image:
+    linear-gradient(45deg, transparent 50%, currentColor 50%),
+    linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-position: calc(100% - 18px) 50%, calc(100% - 13px) 50%;
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
+  padding-right: 34px;
+}
+
+.unit-select select {
+  min-height: 38px; padding: 6px 30px 6px 10px; border-radius: 10px;
+  background-color: var(--surface); font-size: .88rem;
+}
+
+/* Grupo de botones tipo segmentado */
+.seg {
+  display: flex; flex-wrap: wrap; gap: 4px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 11px; padding: 4px;
+}
+.seg button {
+  flex: 1 1 auto; min-width: 0;
+  font: inherit; font-size: .85rem;
+  padding: 8px 10px; min-height: 36px;
+  border: 0; border-radius: 8px; background: transparent; color: var(--muted);
+  cursor: pointer; white-space: nowrap;
+}
+.seg button[aria-pressed="true"] {
+  background: var(--surface); color: var(--text);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .08); font-weight: 600;
+}
+
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip {
+  font: inherit; font-size: .8rem; cursor: pointer;
+  padding: 6px 11px; min-height: 32px;
+  border: 1px solid var(--border-strong); border-radius: 999px;
+  background: var(--surface); color: var(--text-soft);
+}
+.chip:hover { border-color: var(--accent); color: var(--accent-ink); }
+
+.btn {
+  font: inherit; font-size: .9rem; font-weight: 600; cursor: pointer;
+  padding: 10px 16px; min-height: 42px;
+  border-radius: 10px; border: 1px solid var(--border-strong);
+  background: var(--surface); color: var(--text);
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+}
+.btn:hover { border-color: var(--border-strong); background: var(--surface-2); }
+.btn-primary {
+  background: var(--accent); border-color: var(--accent); color: #fff;
+}
+.btn-primary:hover { background: var(--accent-ink); border-color: var(--accent-ink); }
+.btn-ghost { border-color: transparent; background: transparent; color: var(--muted); }
+.btn-ghost:hover { background: var(--surface-2); color: var(--text); }
+.btn svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+
+.row-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* ------------------------------------------------------ editor de dobleces */
+
+.seq { display: grid; gap: 10px; }
+
+.seq-item {
+  border: 1px solid var(--border); border-radius: var(--r);
+  background: var(--bg); padding: 12px;
+  display: grid; gap: 10px;
+}
+.seq-item.is-bend { background: var(--accent-wash); border-color: color-mix(in srgb, var(--accent) 32%, transparent); }
+
+.seq-title {
+  display: flex; align-items: center; gap: 8px;
+  font-size: .8rem; font-weight: 600; color: var(--text-soft);
+  text-transform: uppercase; letter-spacing: .05em;
+}
+.seq-title .tag {
+  display: grid; place-items: center; width: 21px; height: 21px; border-radius: 6px;
+  background: var(--surface); border: 1px solid var(--border-strong);
+  font-size: .72rem; letter-spacing: 0;
+}
+.seq-item.is-bend .seq-title .tag { background: var(--accent); border-color: var(--accent); color: #fff; }
+.seq-title .del { margin-left: auto; }
+.del {
+  border: 0; background: transparent; color: var(--muted); cursor: pointer;
+  width: 32px; height: 32px; border-radius: 8px; display: grid; place-items: center;
+  font-size: 1.1rem; line-height: 1;
+}
+.del:hover { background: var(--error-wash); color: var(--error); }
+
+.seq-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; }
+
+/* --------------------------------------------------------------- salida --- */
+
+.headline {
+  padding: 22px 20px;
+  display: grid; gap: 4px;
+  background:
+    radial-gradient(120% 140% at 100% 0%, var(--accent-wash) 0%, transparent 62%),
+    var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+.headline .k { font-size: .8rem; color: var(--muted); font-weight: 600;
+  text-transform: uppercase; letter-spacing: .08em; }
+.headline .v {
+  font-family: var(--mono); font-size: clamp(2.1rem, 8vw, 3rem);
+  font-weight: 600; line-height: 1.05; letter-spacing: -.03em;
+  overflow-wrap: anywhere;
+}
+.headline .v small { font-size: .4em; color: var(--muted); font-weight: 500; margin-left: 4px; }
+.headline .sub { color: var(--text-soft); font-size: .9rem; }
+
+.stats {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(132px, 1fr));
+  gap: 1px; background: var(--border);
+  border-bottom: 1px solid var(--border);
+}
+.stat { background: var(--surface); padding: 13px 16px; min-width: 0; }
+.stat .k { font-size: .74rem; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+.stat .v { font-family: var(--mono); font-size: 1.02rem; font-weight: 600; overflow-wrap: anywhere; }
+
+/* --------------------------------------------------------------- avisos --- */
+
+.notes { display: grid; gap: 8px; }
+.note {
+  display: flex; gap: 10px; align-items: flex-start;
+  padding: 11px 13px; border-radius: var(--r);
+  font-size: .88rem; line-height: 1.5;
+  border: 1px solid var(--border); background: var(--surface-2); color: var(--text-soft);
+}
+.note b { display: block; }
+.note .dot { width: 8px; height: 8px; border-radius: 50%; margin-top: 7px; flex: none; background: var(--muted); }
+.note.warn { background: var(--warn-wash); border-color: color-mix(in srgb, var(--warn) 35%, transparent); }
+.note.warn .dot { background: var(--warn); }
+.note.error { background: var(--error-wash); border-color: color-mix(in srgb, var(--error) 40%, transparent); }
+.note.error .dot { background: var(--error); }
+.note.info .dot { background: var(--accent); }
+
+/* -------------------------------------------------------------- dibujos --- */
+
+.views { display: grid; gap: 12px; }
+
+.view-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border: 1px solid var(--border); border-radius: var(--r);
+  background: var(--bg-tint);
+}
+/* Los dibujos se generan ya a la anchura del contenedor, así que no se escalan
+   ni necesitan desplazamiento lateral: el texto de las cotas mide lo mismo en
+   el móvil que en la pantalla grande. */
+.view-scroll svg { display: block; margin-inline: auto; max-width: 100%; height: auto; }
+
+.dwg-line { fill: none; stroke: var(--accent); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
+.dwg-ghost { fill: none; stroke: var(--border-strong); stroke-width: 1.4; stroke-dasharray: 5 5; }
+.dwg-axis { stroke: var(--border-strong); stroke-width: 1; }
+.dwg-dim { stroke: var(--muted); stroke-width: 1; }
+.dwg-mark { stroke: var(--text); stroke-width: 2; }
+.dwg-text { fill: var(--muted); font-family: var(--mono); font-size: 12px; }
+.dwg-text.strong { fill: var(--text); font-weight: 600; }
+.dwg-label { fill: var(--text-soft); font-family: var(--sans); font-size: 12px; font-weight: 600; }
+
+/* ---------------------------------------------------------------- tabla --- */
+
+.table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+
+table { border-collapse: collapse; width: 100%; font-size: .88rem; }
+th, td { padding: 9px 12px; text-align: right; white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; }
+thead th {
+  font-size: .74rem; text-transform: uppercase; letter-spacing: .05em;
+  color: var(--muted); font-weight: 600; border-bottom: 1px solid var(--border-strong);
+}
+tbody tr + tr td { border-top: 1px solid var(--border); }
+td.num { font-family: var(--mono); }
+td.key { font-weight: 600; }
+
+/* ---------------------------------------------------------------- pasos --- */
+
+.steps { display: grid; gap: 12px; counter-reset: paso; }
+
+.step {
+  display: grid; gap: 12px;
+  grid-template-columns: minmax(0, 1fr);
+  border: 1px solid var(--border); border-radius: var(--r);
+  background: var(--surface); padding: 14px;
+}
+@media (min-width: 560px) {
+  .step { grid-template-columns: 96px minmax(0, 1fr); align-items: start; }
+}
+
+.step-dial { display: grid; gap: 4px; justify-items: center; }
+.step-dial svg { width: 92px; height: 92px; }
+.step-dial .cap { font-size: .72rem; color: var(--muted); text-align: center; }
+
+.dial-face { fill: var(--bg-tint); stroke: var(--border-strong); stroke-width: 1.5; }
+.dial-tick { stroke: var(--border-strong); stroke-width: 1.5; }
+.dial-tube { fill: none; stroke: var(--border-strong); stroke-width: 1.5; }
+.dial-ref { stroke: var(--accent); stroke-width: 4; stroke-linecap: round; }
+.dial-arrow { fill: var(--accent); }
+.dial-text { fill: var(--text); font-family: var(--mono); font-size: 11px; font-weight: 600; text-anchor: middle; }
+
+.step-main { min-width: 0; display: grid; gap: 8px; }
+.step-h {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px;
+}
+.step-h .n {
+  font-family: var(--mono); font-weight: 700; color: var(--accent-ink);
+  font-size: .8rem; letter-spacing: .06em; text-transform: uppercase;
+}
+.step-h h4 { font-family: var(--sans); font-size: .98rem; font-weight: 600; }
+
+.step ol { margin: 0; padding-left: 1.15em; display: grid; gap: 5px; font-size: .9rem; color: var(--text-soft); }
+.step ol b, .step ol code { font-family: var(--mono); font-weight: 600; color: var(--text); }
+.step ol code { background: var(--surface-2); padding: 1px 5px; border-radius: 5px; font-size: .93em; }
+
+.badges { display: flex; flex-wrap: wrap; gap: 6px; }
+.badge {
+  font-size: .76rem; padding: 3px 9px; border-radius: 999px;
+  border: 1px solid var(--border-strong); color: var(--muted); background: var(--surface-2);
+  font-family: var(--mono);
+}
+.badge.hot { border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  color: var(--accent-ink); background: var(--accent-wash); }
+
+/* ------------------------------------------------------------ secciones --- */
+
+.section { padding: 46px 0; border-top: 1px solid var(--border); }
+.section-head { max-width: 66ch; margin-bottom: 26px; }
+.section-head h2 { font-size: clamp(1.5rem, 4.4vw, 2.05rem); }
+.section-head p { margin-top: 12px; color: var(--text-soft); }
+
+.grid-2 { display: grid; gap: 18px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 800px) { .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+.prose h3 { font-family: var(--sans); font-size: 1rem; font-weight: 600; margin: 18px 0 6px; }
+.prose h3:first-child { margin-top: 0; }
+.prose p, .prose li { color: var(--text-soft); font-size: .93rem; }
+.prose ul { margin: 0 0 1em; padding-left: 1.15em; display: grid; gap: 5px; }
+.prose code {
+  font-family: var(--mono); font-size: .88em; background: var(--surface-2);
+  border: 1px solid var(--border); padding: 1px 5px; border-radius: 5px;
+}
+
+.formula {
+  display: grid; gap: 2px; padding: 12px 14px; border-radius: var(--r);
+  background: var(--surface-2); border: 1px solid var(--border);
+  font-family: var(--mono); font-size: .86rem; overflow-x: auto;
+}
+.formula span { white-space: nowrap; }
+
+.footer {
+  border-top: 1px solid var(--border);
+  padding: 28px 0 44px; color: var(--muted); font-size: .85rem;
+}
+.footer a { color: var(--accent-ink); }
+
+/* -------------------------------------------------------------- imprimir -- */
+
+@media print {
+  :root { --shadow: none; }
+  .topbar, .hero, .app-in, .section, .footer, .no-print { display: none !important; }
+  body { background: #fff; color: #000; font-size: 11pt; }
+  .app { display: block; padding: 0; }
+  .app-out { position: static; }
+  .card { border: 1px solid #999; border-radius: 0; box-shadow: none; break-inside: avoid; }
+  .card + .card { margin-top: 10mm; }
+  .step, .note, .view-scroll { break-inside: avoid; }
+  .view-scroll { overflow: visible; }
+  .dwg-line { stroke: #000; }
+  .headline { background: #fff; }
+  .print-only { display: block !important; }
+}
+
+.print-only { display: none; }
+
+</style>
+</head>
+<body>
+
+<a class="skip" href="#app">Saltar a la calculadora</a>
+
+<!-- Sólo aparece si el arranque falla: más vale decirlo que dejar la página muerta. -->
+<div class="boot-error" id="bootError" hidden role="alert">
+  <div class="wrap">
+    <b>La página no terminó de cargar.</b>
+    <p id="bootErrorText">Vuelve a abrir el archivo. Si sigue igual, descárgalo otra vez desde el repositorio.</p>
+    <div class="row-actions">
+      <button type="button" class="btn btn-primary" id="bootReload">Recargar sin caché</button>
+      <button type="button" class="btn" id="bootReset">Borrar mis datos y recargar</button>
+    </div>
+  </div>
+</div>
+
+<header class="topbar no-print">
+  <div class="wrap topbar-in">
+    <a class="brand" href="#app">
+      <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+        <rect width="64" height="64" rx="14"/>
+        <path d="M16 47V31a13 13 0 0 1 13-13h19" fill="none" stroke-width="8" stroke-linecap="round"/>
+      </svg>
+      <span class="brand-text">Dobla&nbsp;Tubos</span>
+    </a>
+
+    <nav class="topnav" aria-label="Secciones">
+      <a href="#app">Calculadora</a>
+      <a href="#guia">Cómo se calcula</a>
+      <a href="#taller">Notas de taller</a>
+    </nav>
+
+    <div class="topbar-actions">
+      <label class="unit-select">
+        <span class="sr-only">Unidades</span>
+        <select id="units">
+          <option value="cm">centímetros</option>
+          <option value="in">pulgadas</option>
+        </select>
+      </label>
+      <button id="themeBtn" class="icon-btn" type="button" aria-label="Cambiar entre claro y oscuro">
+        <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><g stroke-linecap="round"><path d="M12 2.6v2.6M12 18.8v2.6M2.6 12h2.6M18.8 12h2.6M5.3 5.3l1.9 1.9M16.8 16.8l1.9 1.9M18.7 5.3l-1.9 1.9M7.2 16.8l-1.9 1.9"/></g></svg>
+        <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<section class="hero no-print">
+  <div class="wrap">
+    <p class="eyebrow">Desarrollo, trazado y secuencia de doblado</p>
+    <h1>Dinos qué tubo tienes.<br><em>Te devolvemos el corte, las marcas y los pasos.</em></h1>
+    <p class="lede">
+      Elige tu tubo de la lista —de media pulgada, de tres cuartos, cuadrado…—, di
+      cuánto tubo tienes y qué medidas quieres que tenga la pieza terminada. Te
+      devuelve la longitud exacta a la que cortar, dónde marcar el tubo y los pasos
+      para doblarlo, indicando en cada uno hacia dónde tiene que quedar la boca de la
+      dobladora. En centímetros o en pulgadas, como prefieras.
+    </p>
+  </div>
+</section>
+
+<main id="app">
+  <div class="wrap app">
+
+    <!-- ================================================== entradas ======= -->
+    <div class="app-in stack">
+
+      <section class="card">
+        <div class="card-head">
+          <span class="step-no">1</span>
+          <h2>Qué tubo tienes</h2>
+        </div>
+        <div class="card-body">
+          <div class="field">
+            <label for="tubeSize">Medida del tubo</label>
+            <select id="tubeSize"></select>
+            <span class="hint" id="tubeSpec"></span>
+          </div>
+
+          <!-- sólo aparece al elegir «Otra medida» -->
+          <div id="tubeCustom" hidden>
+            <div class="field">
+              <span class="legend" id="lbl-perfil">Perfil</span>
+              <div class="seg" role="group" aria-labelledby="lbl-perfil" id="perfil">
+                <button type="button" data-v="redondo" aria-pressed="true">Redondo</button>
+                <button type="button" data-v="cuadrado" aria-pressed="false">Cuadrado</button>
+                <button type="button" data-v="rectangular" aria-pressed="false">Rectangular</button>
+              </div>
+            </div>
+            <div class="fields" style="margin-top:12px">
+              <div class="field" id="f-od">
+                <label for="od">Diámetro exterior <span class="unit-tag" data-unit></span></label>
+                <input type="number" id="od" step="any" min="0.1" inputmode="decimal">
+              </div>
+              <div class="field" id="f-width" hidden>
+                <label for="width">Ancho exterior <span class="unit-tag" data-unit></span></label>
+                <input type="number" id="width" step="any" min="0.1" inputmode="decimal">
+              </div>
+              <div class="field" id="f-height" hidden>
+                <label for="height">Alto exterior <span class="unit-tag" data-unit></span></label>
+                <input type="number" id="height" step="any" min="0.1" inputmode="decimal">
+              </div>
+              <div class="field">
+                <label for="wall">Espesor de pared <span class="unit-tag" data-unit></span></label>
+                <input type="number" id="wall" step="any" min="0" inputmode="decimal">
+              </div>
+            </div>
+          </div>
+
+          <div class="fields">
+            <div class="field">
+              <label for="bar">Largo del tubo que tienes <span class="unit-tag" data-unit></span></label>
+              <input type="number" id="bar" step="any" min="0" inputmode="decimal">
+              <span class="hint">De aquí sale la pieza. Escribe 0 si no quieres que lo tenga en cuenta.</span>
+            </div>
+            <div class="field">
+              <label for="material">Material</label>
+              <select id="material"></select>
+            </div>
+          </div>
+
+          <div class="field" id="f-face" hidden>
+            <label for="bendFace">Cara en el plano del doblez</label>
+            <select id="bendFace">
+              <option value="ancho">El ancho (doblez de canto)</option>
+              <option value="alto">El alto (doblez de plano)</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <span class="step-no">2</span>
+          <h2>Cómo lo necesitas</h2>
+          <span class="head-note" id="shapeNote"></span>
+        </div>
+        <div class="card-body">
+          <div class="field">
+            <label for="template">Forma de la pieza</label>
+            <select id="template"></select>
+            <span class="hint" id="templateHint"></span>
+          </div>
+          <div class="fields" id="templateFields"></div>
+          <p class="hint" style="margin:0">
+            Estas son las medidas de la pieza <b>terminada</b>. La longitud a la que hay que
+            cortar el tubo la calcula la página.
+          </p>
+        </div>
+      </section>
+
+      <div class="row-actions">
+        <button type="button" class="btn btn-primary" id="printBtn">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V4h10v5M7 18H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2M7 15h10v5H7z" stroke-linejoin="round"/></svg>
+          Hoja de taller
+        </button>
+        <button type="button" class="btn" id="shareBtn">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 13.5 15 10M9 10.5 15 14" stroke-linecap="round"/><circle cx="17.5" cy="8" r="2.7"/><circle cx="6.5" cy="12" r="2.7"/><circle cx="17.5" cy="16" r="2.7"/></svg>
+          <span id="shareLabel">Copiar enlace</span>
+        </button>
+        <button type="button" class="btn btn-ghost" id="resetBtn">Empezar de nuevo</button>
+      </div>
+
+      <details class="card">
+        <summary>
+          <h2>Ajustes de la dobladora</h2>
+        </summary>
+        <div class="card-body">
+          <p class="hint" style="margin:0">
+            Vienen puestos solos a partir del tubo que has elegido. Tócalos sólo si tu
+            máquina no cuadra con lo que sale, o después de hacer un doblez de prueba.
+          </p>
+
+          <div class="field">
+            <span class="legend" id="lbl-bender">Tipo de dobladora</span>
+            <div class="seg" role="group" aria-labelledby="lbl-bender" id="bender">
+              <button type="button" data-v="conduit" aria-pressed="false">Manual de conduit</button>
+              <button type="button" data-v="dado" aria-pressed="true">De dado</button>
+            </div>
+          </div>
+
+          <div class="field" id="f-benderModel" hidden>
+            <label for="benderModel">Modelo de dobladora</label>
+            <select id="benderModel"></select>
+            <span class="hint" id="benderSpec"></span>
+          </div>
+
+          <div class="field" id="f-takeup" hidden>
+            <label for="takeup">Levantamiento permisible · take-up <span class="unit-tag" data-unit></span></label>
+            <input type="number" id="takeup" step="any" min="0.1" inputmode="decimal">
+            <span class="hint">Es lo que se le resta a la altura del stub para saber dónde va la
+              flecha. Sale del modelo elegido; si tu máquina trae otro valor, escríbelo aquí y
+              todas las marcas se recalculan.</span>
+          </div>
+
+          <div class="field">
+            <label for="clr">Radio, al eje del tubo <span class="unit-tag" data-unit></span></label>
+            <input type="number" id="clr" step="any" min="0.1" inputmode="decimal">
+            <div class="chips" id="clrChips"></div>
+            <span class="hint" id="clrHint"></span>
+          </div>
+
+          <div class="fields">
+            <div class="field" id="f-markRef">
+              <label for="markRef">La marca se alinea con</label>
+              <select id="markRef">
+                <option value="inicio">El inicio del doblez</option>
+                <option value="centro">El centro del doblez</option>
+                <option value="fin">El fin del doblez</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="springback">Recuperación elástica <span class="unit-tag">%</span></label>
+              <input type="number" id="springback" step="any" min="0" max="30" inputmode="decimal">
+              <span class="hint">Cuánto se abre el tubo al soltar.</span>
+            </div>
+            <div class="field">
+              <label for="arcCorrection">Corrección de arco <span class="unit-tag">%</span></label>
+              <input type="number" id="arcCorrection" step="any" min="-20" max="20" inputmode="decimal">
+              <span class="hint">Ajuste fino si el desarrollo real no cuadra.</span>
+            </div>
+            <div class="field">
+              <label for="grip">Agarre mínimo de mordaza <span class="unit-tag" data-unit></span></label>
+              <input type="number" id="grip" step="any" min="0" inputmode="decimal">
+            </div>
+            <div class="field">
+              <label for="minStraight">Recto mínimo entre dobleces <span class="unit-tag" data-unit></span></label>
+              <input type="number" id="minStraight" step="any" min="0" inputmode="decimal">
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <details class="card">
+        <summary>
+          <h2>Doblez a doblez</h2>
+        </summary>
+        <div class="card-body">
+          <p class="hint" style="margin:0">
+            Para piezas que no encajan en ninguna forma de la lista. Aquí pones tramo por
+            tramo y doblez por doblez, con su ángulo y su giro.
+          </p>
+          <div class="field">
+            <span class="legend" id="lbl-modo">Qué manda ahora mismo</span>
+            <div class="seg" role="group" aria-labelledby="lbl-modo" id="modo">
+              <button type="button" data-v="plantilla" aria-pressed="true">La forma de arriba</button>
+              <button type="button" data-v="manual" aria-pressed="false">Esta secuencia</button>
+            </div>
+          </div>
+
+          <div id="panelManual">
+            <div class="field">
+              <span class="legend" id="lbl-cota">Las cotas de los tramos van</span>
+              <div class="seg" role="group" aria-labelledby="lbl-cota" id="cota">
+                <button type="button" data-v="vertice" aria-pressed="true">Al vértice</button>
+                <button type="button" data-v="tangente" aria-pressed="false">A la tangente</button>
+              </div>
+              <span class="hint" id="cotaHint"></span>
+            </div>
+            <div class="seq" id="seq" style="margin-top:16px"></div>
+            <div class="row-actions" style="margin-top:14px">
+              <button type="button" class="btn" id="addBend">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke-linecap="round"/></svg>
+                Añadir doblez
+              </button>
+              <button type="button" class="btn btn-ghost" id="fromTemplate">Copiar la forma de arriba</button>
+            </div>
+          </div>
+        </div>
+      </details>
+    </div>
+
+    <!-- ================================================== resultados ===== -->
+    <div class="app-out stack">
+
+      <section class="card">
+        <div class="headline">
+          <span class="k">Corta el tubo a</span>
+          <span class="v" id="outCut">—</span>
+          <span class="sub" id="outCutSub"></span>
+        </div>
+        <div class="stats" id="outStats"></div>
+        <div class="card-body" id="outNotesWrap" hidden>
+          <div class="notes" id="outNotes"></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>La pieza</h2>
+          <span class="head-note" id="viewNote"></span>
+        </div>
+        <div class="card-body">
+          <div class="seg no-print" role="group" aria-label="Vista" id="vista">
+            <button type="button" data-v="frontal" aria-pressed="true">Frontal</button>
+            <button type="button" data-v="superior" aria-pressed="false">Superior</button>
+            <button type="button" data-v="iso" aria-pressed="false">Isométrica</button>
+          </div>
+          <div class="views">
+            <div class="view-scroll" id="viewBox"></div>
+            <div class="view-scroll" id="stripBox"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>Marcas sobre el tubo</h2>
+          <span class="head-note">medidas sobre el tubo recto, antes de doblar</span>
+        </div>
+        <div class="card-body">
+          <div class="table-scroll">
+            <table id="outTable">
+              <thead>
+                <tr>
+                  <th>Doblez</th>
+                  <th>Ángulo</th>
+                  <th>Radio</th>
+                  <th>Retroceso</th>
+                  <th>Arco</th>
+                  <th>Deducción</th>
+                  <th>Marca desde A</th>
+                  <th>Marca desde B</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>Pasos para doblarlo</h2>
+          <span class="head-note" id="stepsNote"></span>
+        </div>
+        <div class="card-body">
+          <div class="steps" id="outSteps"></div>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<!-- ====================================================== explicación ===== -->
+
+<section class="section no-print" id="guia">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>Cómo se calcula</h2>
+      <p>
+        Un tubo doblado no mide lo que suman sus lados. En la curva el tubo recorre menos
+        camino que las dos esquinas teóricas, y esa diferencia es la que hay que restar
+        antes de cortar. Todo lo demás sale de ahí.
+      </p>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-head"><h2>Las cuatro fórmulas</h2></div>
+        <div class="card-body prose">
+          <div class="formula">
+            <span>retroceso  R = CLR · tan(θ / 2)</span>
+            <span>arco       A = CLR · θ<sub>rad</sub></span>
+            <span>deducción  D = 2R − A</span>
+            <span>corte      L = Σ cotas al vértice − Σ D</span>
+          </div>
+          <h3>Retroceso</h3>
+          <p>Distancia desde la esquina teórica hasta donde empieza a curvarse el tubo.
+            Es lo que hay que descontar a cada lado para saber dónde marcar.</p>
+          <h3>Arco</h3>
+          <p>Lo que mide el eje del tubo dentro de la curva. En tubo la fibra neutra se toma
+            en el centro, así que el radio del cálculo es el radio al eje y no hace falta
+            factor K.</p>
+          <h3>Deducción</h3>
+          <p>Lo que sobra al sumar los lados como si fueran esquinas vivas. Un doblez de 90°
+            sobre un radio de 7,6 cm se lleva 3,3 cm: si cortas sumando los lados, la pieza
+            te sale así de larga.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>Cotas al vértice y a la tangente</h2></div>
+        <div class="card-body prose">
+          <p>Un plano puede acotar los tramos de dos maneras y confundirlas estropea la pieza:</p>
+          <ul>
+            <li><b>Al vértice</b>: hasta la esquina donde se cortarían los ejes de los dos
+              tramos si no hubiera curva. Es lo más común en planos.</li>
+            <li><b>A la tangente</b>: el tramo recto de verdad, de donde acaba una curva a
+              donde empieza la siguiente. Es lo que mides con la cinta sobre la pieza.</li>
+          </ul>
+          <p>La diferencia entre una y otra es el retroceso de cada doblez contiguo.
+            La calculadora convierte entre las dos sin cambiar la pieza, y la tabla de
+            marcas te da siempre la cota desde los dos extremos para verificarla dos veces.</p>
+          <h3>El giro del tubo</h3>
+          <p>Si dos dobleces no están en el mismo plano, entre uno y otro hay que girar el
+            tubo sobre su eje. Ese giro no se deduce de las cotas: se indica aparte, en el
+            reloj de cada paso, midiendo desde una raya recta trazada a lo largo del tubo
+            antes de empezar. Es el error más caro de esta faena, porque no se ve hasta que
+            la pieza ya está doblada.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section no-print" id="taller">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>Notas de taller</h2>
+      <p>La geometría es exacta para el radio que le des. El comportamiento del material
+        en tu máquina, no: eso se calibra doblando.</p>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-head"><h2>Calibrar antes de cortar la buena</h2></div>
+        <div class="card-body prose">
+          <ol style="padding-left:1.15em; display:grid; gap:8px; color:var(--text-soft); font-size:.93rem">
+            <li>Corta un recorte del mismo tubo y traza una raya recta a lo largo.</li>
+            <li>Marca a una distancia cómoda y dobla a 90° siguiendo los pasos.</li>
+            <li>Mide el ángulo que queda al soltar. Si son 87°, sube la recuperación
+              elástica hasta que el sobredoblado te dé los 90°.</li>
+            <li>Mide los dos lados de la probeta y compáralos con lo que dice la tabla.
+              Si el desarrollo real no cuadra, corrige con la <b>corrección de arco</b>:
+              en positivo si te falta tubo, en negativo si te sobra.</li>
+            <li>Repite el doblez de prueba. Cuando cuadre, ya puedes cortar la pieza buena.</li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>Si doblas con una manual de conduit</h2></div>
+        <div class="card-body prose">
+          <h3>El levantamiento permisible manda</h3>
+          <p>En una dobladora manual no se trabaja por radio sino por <b>levantamiento
+            permisible</b>, el take-up: lo que se le resta a la altura del stub para saber
+            dónde poner la flecha. Con una Truper DOTU-75100, de 200 mm, una pata de 300 mm
+            se marca a 100 mm del extremo y ahí va la flecha. La página deduce el radio de
+            ese número.</p>
+          <h3>Las marcas del zapato</h3>
+          <p>La <b>flecha</b> indica dónde empieza el doblez: es la que se usa para el doblez
+            simple, los cambios de nivel, los dobleces en «S» y los extremos del ensillado, y
+            es la referencia con la que trabaja esta página. La <b>flecha del marcado de 30°</b>
+            señala el ras del muro. La <b>escala en grados</b>, con 30°, 45°, 60° y 90° en alto
+            relieve, sirve para leer el ángulo mientras doblas: se para cuando la parte
+            inferior del tubo se alinea con la marca lateral.</p>
+          <h3>Saltos y ensillados</h3>
+          <p>La distancia entre las dos marcas de un salto es la altura por el
+            <b>multiplicador</b>: 2 a 30°, 1,4 a 45° y 1,2 a 60°. El ensillado de tres dobleces
+            —45° al centro y dos opuestos de 22,5°— pone las marcas laterales a unas 2,5 veces
+            la altura del obstáculo. En los dos casos el tubo <b>se acorta</b> al subir: esa
+            compensación sale indicada y hay que correr la marca hacia fuera, o la pieza queda
+            corta.</p>
+          <h3>Al aire o sobre el piso</h3>
+          <p>El instructivo pide doblar al aire sólo el tubo ligero de 1/2". El de 3/4" y 1",
+            y todo el pesado, se dobla <b>sobre el piso</b>, con el extremo del maneral bien
+            apoyado para que no resbale.</p>
+          <h3>Que no se corra el tubo</h3>
+          <p>Mantén carga constante sobre el pie de apoyo durante todo el doblez. Si el tubo
+            patina sobre el zapato, el ángulo sale bien pero la marca ya no está donde debía,
+            y eso no lo arregla ningún cálculo.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2>Límites que conviene respetar</h2></div>
+        <div class="card-body prose">
+          <h3>Radio mínimo</h3>
+          <p>Por debajo de unas 2 veces el diámetro (más en inoxidable y cromoly) el tubo
+            se arruga por dentro y se aplana por fuera si no llevas mandril. La calculadora
+            avisa según el material.</p>
+          <h3>Pared</h3>
+          <p>Con una relación diámetro/espesor por encima de 30:1 el tubo colapsa con
+            facilidad. Baja el radio del dado o pon mandril.</p>
+          <h3>Agarre</h3>
+          <p>La mordaza necesita tubo recto suficiente antes del doblez. Si a la pieza no le
+            sobra, dobla con material de más y recorta al final: sale más barato que
+            repetirla.</p>
+          <h3>Lo que esto no es</h3>
+          <p>Los avisos son reglas de taller orientativas, no un cálculo estructural ni una
+            hoja de proceso homologada. Comprueba siempre la primera pieza.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="footer no-print">
+  <div class="wrap">
+    <p>
+      <b>Dobla Tubos</b> — calculadora de desarrollo, trazado y secuencia de doblado de tubo.
+      Sitio estático: todo el cálculo ocurre en tu navegador y los datos se quedan en tu
+      dispositivo.
+    </p>
+    <p>Comprueba siempre la primera pieza antes de cortar el resto.</p>
+  </div>
+</footer>
+
+<script>
+/*
+ * Red de seguridad, deliberadamente aquí dentro y no en assets/: si el
+ * navegador sirve una versión antigua de los scripts desde su caché, ese código
+ * no arranca y no puede avisar de nada. Esto sí, porque viaja con el HTML.
+ *
+ * Si pasado un momento la lista de tubos sigue vacía, la calculadora no llegó a
+ * montarse: se avisa y se ofrece salida en vez de dejar la página muerta.
+ */
+(function () {
+  var avisado = false;
+
+  function recargarLimpio() {
+    // Una URL distinta obliga a pedir el HTML de nuevo en vez de usar el suyo.
+    location.href = location.pathname + '?r=' + Date.now();
+  }
+
+  function avisar(detalle) {
+    if (avisado) return;
+    avisado = true;
+
+    var caja = document.getElementById('bootError');
+    if (!caja) return;
+    caja.hidden = false;
+
+    if (detalle) {
+      var texto = document.getElementById('bootErrorText');
+      if (texto) texto.textContent += ' (Detalle técnico: ' + detalle + ')';
+    }
+
+    var recargar = document.getElementById('bootReload');
+    if (recargar) recargar.addEventListener('click', recargarLimpio);
+
+    var borrar = document.getElementById('bootReset');
+    if (borrar) {
+      borrar.addEventListener('click', function () {
+        try { localStorage.removeItem('doblatubos.estado.v1'); } catch (e) { /* nada */ }
+        recargarLimpio();
+      });
+    }
+  }
+
+  function arrancoBien() {
+    // Se mira la cifra del corte y no la lista de tubos: la lista se rellena
+    // nada más empezar, así que un fallo posterior pasaría desapercibido. El
+    // corte, en cambio, es lo último que se pinta, y en el HTML vale «—».
+    var corte = document.getElementById('outCut');
+    return !!(corte && corte.textContent.replace(/\s/g, '') !== '—');
+  }
+
+  function comprobar(detalle) {
+    if (!arrancoBien()) avisar(detalle);
+  }
+
+  window.addEventListener('error', function (ev) {
+    setTimeout(function () { comprobar(ev && ev.message); }, 0);
+  }, true);
+
+  window.__dtBootError = avisar;
+  setTimeout(function () { comprobar(); }, 2500);
+})();
+</script>
+
+<script>
+/*
+ * Dobla Tubos — matemática del doblado de tubo.
+ *
+ * Módulo puro: no toca el DOM ni el navegador, así que se puede cargar en Node
+ * para comprobar los cálculos (ver tests/geometry.test.mjs).
+ *
+ * Todas las longitudes van en milímetros y todos los ángulos en grados salvo
+ * donde el nombre diga otra cosa. El eje neutro se toma en el centro del tubo,
+ * que es lo habitual en doblado por arrastre rotatorio: por eso los radios son
+ * siempre radios al eje (CLR) y no hay factor K.
+ */
+(function (root, factory) {
+  var api = factory();
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  else root.DT = api;
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  var D2R = Math.PI / 180;
+  var R2D = 180 / Math.PI;
+
+  /* ---------------------------------------------------------------- vectores */
+
+  var V = {
+    add: function (a, b) { return [a[0] + b[0], a[1] + b[1], a[2] + b[2]]; },
+    sub: function (a, b) { return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; },
+    mul: function (a, k) { return [a[0] * k, a[1] * k, a[2] * k]; },
+    dot: function (a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; },
+    cross: function (a, b) {
+      return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+    },
+    len: function (a) { return Math.sqrt(V.dot(a, a)); },
+    unit: function (a) {
+      var n = V.len(a);
+      return n < 1e-12 ? [0, 0, 0] : V.mul(a, 1 / n);
+    },
+    // Rotación de Rodrigues: gira v un ángulo `ang` (radianes) alrededor de `axis`.
+    rot: function (v, axis, ang) {
+      var k = V.unit(axis), c = Math.cos(ang), s = Math.sin(ang);
+      return V.add(
+        V.add(V.mul(v, c), V.mul(V.cross(k, v), s)),
+        V.mul(k, V.dot(k, v) * (1 - c))
+      );
+    }
+  };
+
+  /* ------------------------------------------------------- doblez individual */
+
+  /*
+   * Magnitudes de un doblez de `angle` grados sobre un radio al eje `clr`:
+   *
+   *   retroceso (tangente)  = CLR · tan(θ/2)
+   *   longitud de arco      = CLR · θ
+   *   deducción             = 2 · retroceso − arco
+   *
+   * `arcCorrection` es un porcentaje de calibración sobre el arco: se mide con
+   * un doblez de prueba y absorbe la diferencia entre el radio nominal del dado
+   * y el que da la máquina en la práctica.
+   */
+  function bendMetrics(clr, angle, arcCorrection) {
+    var th = angle * D2R;
+    var setback = clr * Math.tan(th / 2);
+    var arc = clr * th * (1 + (arcCorrection || 0) / 100);
+    return { setback: setback, arc: arc, deduction: 2 * setback - arc };
+  }
+
+  /* Voladizo de la esquina exterior sobre el vértice, útil para medir con cinta. */
+  function cornerOverhang(outer, angle) {
+    return (outer / 2) * Math.tan(angle * D2R / 2);
+  }
+
+  /* Ángulo al que hay que llegar para que, al soltar, quede en `angle`. */
+  function overbend(angle, springbackPct) {
+    var a = angle * (1 + (springbackPct || 0) / 100);
+    return Math.min(a, 179.5);
+  }
+
+  /* ------------------------------------------- dobladora manual de conduit -- */
+
+  /*
+   * Una dobladora manual de conduit no se maneja por radio, sino por el
+   * «take-up»: lo que hay que restar a la altura del stub para saber dónde
+   * poner la flecha del zapato.
+   *
+   * La relación con el radio sale de la propia geometría. Para un stub de 90°
+   * medido desde el suelo hasta el extremo del tubo:
+   *
+   *   altura del stub = radio al eje + medio diámetro + tramo recto
+   *
+   * así que la marca cae a `altura − (radio + medio diámetro)` del extremo, y
+   * por tanto  take-up = radio al eje + medio diámetro.
+   *
+   * La comprobación de que el modelo es el bueno es que los take-up impresos en
+   * las dobladoras de EMT (5", 6", 8" y 11" para 1/2", 3/4", 1" y 1 1/4")
+   * devuelven radios de 4,6", 5,5", 7,4" y 10,2", que es justo el radio con el
+   * que doblan esas máquinas.
+   */
+  function takeupToClr(takeup, outer) { return takeup - outer / 2; }
+  function clrToTakeup(clr, outer) { return clr + outer / 2; }
+
+  /*
+   * Multiplicador del salto: la distancia entre las dos marcas de un offset es
+   * la profundidad por este número. Es 1/sen θ, que es de donde salen los
+   * valores de memoria del oficio: 6 para 10°, 2,6 para 22,5°, 2 para 30°,
+   * 1,4 para 45° y 1,2 para 60°.
+   */
+  function offsetMultiplier(angle) {
+    var s = Math.sin(angle * D2R);
+    return s < 1e-9 ? Infinity : 1 / s;
+  }
+
+  /*
+   * Merma del salto: lo que se acorta el tubo de punta a punta al hacer el
+   * offset, y que hay que añadir al medir el tramo siguiente. Es la
+   * profundidad por tan(θ/2).
+   */
+  function offsetShrink(depth, angle) {
+    return depth * Math.tan(angle * D2R / 2);
+  }
+
+  /* ------------------------------------------------- conversión de cotas ---- */
+
+  /*
+   * Las cotas de los tramos se pueden dar de dos formas:
+   *
+   *   'vertice'  distancia entre las esquinas teóricas, donde se cortan los ejes
+   *              de los dos tramos rectos. Es como vienen casi todos los planos.
+   *   'tangente' longitud del tramo recto real, de fin de curva a inicio de curva.
+   *
+   * Estas dos funciones convierten una lista de tramos de un modo al otro sin
+   * cambiar la pieza.
+   */
+  function tangentToVertex(legs, bends, arcCorrection) {
+    return legs.map(function (L, i) {
+      var before = i > 0 ? bendMetrics(bends[i - 1].clr, bends[i - 1].angle, arcCorrection).setback : 0;
+      var after = i < bends.length ? bendMetrics(bends[i].clr, bends[i].angle, arcCorrection).setback : 0;
+      return L + before + after;
+    });
+  }
+
+  function vertexToTangent(legs, bends, arcCorrection) {
+    return legs.map(function (L, i) {
+      var before = i > 0 ? bendMetrics(bends[i - 1].clr, bends[i - 1].angle, arcCorrection).setback : 0;
+      var after = i < bends.length ? bendMetrics(bends[i].clr, bends[i].angle, arcCorrection).setback : 0;
+      return L - before - after;
+    });
+  }
+
+  /* ------------------------------------------------------------ trazado 3D -- */
+
+  /*
+   * Recorre la pieza en el espacio. El tubo empieza en el origen avanzando
+   * hacia +X con la referencia de doblado hacia +Z, así que el primer doblez
+   * sube en el plano XZ.
+   *
+   * En cada doblez primero se gira el plano de doblado alrededor del eje del
+   * tubo y después se dobla.
+   *
+   * `rotation` es el giro tal y como lo ve quien está en la máquina: grados en
+   * sentido horario mirando el tubo desde el extremo que entra por la boca,
+   * respecto al doblez anterior. El plano de doblado gira al revés que el tubo,
+   * de ahí el signo negativo. Gracias a esa convención el mismo número sirve
+   * para la entrada, para el reloj del paso y para el trazado.
+   */
+  function trace(legs, bends) {
+    var p = [0, 0, 0];
+    var dir = [1, 0, 0];   // hacia dónde avanza el tubo
+    var up = [0, 0, 1];    // hacia dónde se va a doblar (centro de curvatura)
+    var mat = [0, 0, 1];   // raya de referencia trazada sobre el tubo
+    var vertices = [p];
+    var frames = [];
+
+    for (var i = 0; i < bends.length; i++) {
+      p = V.add(p, V.mul(dir, legs[i]));
+      vertices.push(p);
+
+      // El giro es relativo al plano del doblez anterior, que es como se trabaja
+      // en la máquina. La raya de referencia no gira con él: va con el material.
+      up = V.unit(V.rot(up, dir, -bends[i].rotation * D2R));
+      frames.push({ vertex: p, dirIn: dir, up: up, matUp: mat });
+
+      // Doblar equivale a girar todo el triedro alrededor del eje del doblez.
+      // La raya de referencia se transporta igual, y de ahí sale su hora.
+      var axis = V.unit(V.cross(dir, up));
+      var th = bends[i].angle * D2R;
+      dir = V.unit(V.rot(dir, axis, th));
+      up = V.unit(V.rot(up, axis, th));
+      mat = V.unit(V.rot(mat, axis, th));
+      frames[i].dirOut = dir;
+    }
+
+    p = V.add(p, V.mul(dir, legs[legs.length - 1]));
+    vertices.push(p);
+    return { vertices: vertices, frames: frames, endDir: dir };
+  }
+
+  /*
+   * Convierte el trazado en una polilínea densa siguiendo el eje del tubo, con
+   * las curvas reales en vez de esquinas vivas. Sirve para dibujar y para medir
+   * la envolvente.
+   */
+  function centerline(legs, bends, arcCorrection, stepDeg) {
+    var t = trace(legs, bends);
+    var step = stepDeg || 4;
+    var pts = [t.vertices[0]];
+
+    for (var i = 0; i < bends.length; i++) {
+      var f = t.frames[i];
+      var m = bendMetrics(bends[i].clr, bends[i].angle, arcCorrection);
+      var t1 = V.sub(f.vertex, V.mul(f.dirIn, m.setback));
+      var center = V.add(t1, V.mul(f.up, bends[i].clr));
+      pts.push(t1);
+
+      var th = bends[i].angle * D2R;
+      var n = Math.max(2, Math.ceil(bends[i].angle / step));
+      for (var k = 1; k <= n; k++) {
+        var a = th * k / n;
+        pts.push(V.add(center, V.add(
+          V.mul(f.up, -bends[i].clr * Math.cos(a)),
+          V.mul(f.dirIn, bends[i].clr * Math.sin(a))
+        )));
+      }
+    }
+    pts.push(t.vertices[t.vertices.length - 1]);
+    return { points: pts, trace: t };
+  }
+
+  function bounds(points, pad) {
+    var lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
+    points.forEach(function (p) {
+      for (var i = 0; i < 3; i++) {
+        if (p[i] < lo[i]) lo[i] = p[i];
+        if (p[i] > hi[i]) hi[i] = p[i];
+      }
+    });
+    var e = pad || 0;
+    return {
+      min: lo, max: hi,
+      size: [hi[0] - lo[0] + e, hi[1] - lo[1] + e, hi[2] - lo[2] + e]
+    };
+  }
+
+  /* --------------------------------------------------------- reloj del giro - */
+
+  /*
+   * Posición horaria de la raya de referencia del tubo. Se traza una línea recta
+   * a lo largo del tubo antes de doblar y en cada paso se dice a qué hora tiene
+   * que quedar mirando, que es la forma en que se controla el giro en el taller.
+   */
+  function clock(angle) {
+    var a = ((angle % 360) + 360) % 360;
+    var totalMin = Math.round(a / 360 * 720);
+    var h = Math.floor(totalMin / 60) % 12;
+    var mm = totalMin % 60;
+    return { degrees: a, text: (h === 0 ? 12 : h) + ':' + (mm < 10 ? '0' : '') + mm };
+  }
+
+  /* ----------------------------------------------------------------- pieza -- */
+
+  var MATERIALS = {
+    acero:      { label: 'Acero dulce',      springback: 3,  minRatio: 2.0 },
+    inox:       { label: 'Acero inoxidable', springback: 6,  minRatio: 2.5 },
+    aluminio:   { label: 'Aluminio',         springback: 4,  minRatio: 2.5 },
+    cobre:      { label: 'Cobre / latón',    springback: 2,  minRatio: 1.5 },
+    cromoly:    { label: 'Cromoly 4130',     springback: 8,  minRatio: 3.0 }
+  };
+
+  /*
+   * Medidas comerciales, para no tener que buscar el calibre. Las dimensiones
+   * van en milímetros aunque la designación sea en pulgadas, porque así es como
+   * se vende el tubo: una tubería de 3/4" no mide 3/4" por fuera.
+   */
+  var TUBE_CATALOG = [
+    {
+      group: 'Tubo conduit EMT (pared delgada)',
+      items: [
+        { id: 'emt-12', label: '1/2"', profile: 'redondo', od: 17.93, wall: 1.07, takeup: 125 },
+        { id: 'emt-34', label: '3/4"', profile: 'redondo', od: 23.42, wall: 1.24, takeup: 150 },
+        { id: 'emt-1', label: '1"', profile: 'redondo', od: 29.54, wall: 1.45, takeup: 200 },
+        { id: 'emt-114', label: '1 1/4"', profile: 'redondo', od: 38.35, wall: 1.65 },
+        { id: 'emt-112', label: '1 1/2"', profile: 'redondo', od: 44.20, wall: 1.65 },
+        { id: 'emt-2', label: '2"', profile: 'redondo', od: 55.80, wall: 1.65 }
+      ]
+    },
+    {
+      group: 'Tubería, por medida nominal (cédula 40)',
+      items: [
+        { id: 'pipe-12', label: '1/2"', profile: 'redondo', od: 21.3, wall: 2.77 },
+        { id: 'pipe-34', label: '3/4"', profile: 'redondo', od: 26.7, wall: 2.87 },
+        { id: 'pipe-1', label: '1"', profile: 'redondo', od: 33.4, wall: 3.38 },
+        { id: 'pipe-114', label: '1 1/4"', profile: 'redondo', od: 42.2, wall: 3.56 },
+        { id: 'pipe-112', label: '1 1/2"', profile: 'redondo', od: 48.3, wall: 3.68 },
+        { id: 'pipe-2', label: '2"', profile: 'redondo', od: 60.3, wall: 3.91 }
+      ]
+    },
+    {
+      group: 'Tubo redondo, por diámetro exterior',
+      items: [
+        { id: 'r-12', label: '1/2"', profile: 'redondo', od: 12.7, wall: 1.5 },
+        { id: 'r-58', label: '5/8"', profile: 'redondo', od: 15.88, wall: 1.5 },
+        { id: 'r-34', label: '3/4"', profile: 'redondo', od: 19.05, wall: 1.5 },
+        { id: 'r-78', label: '7/8"', profile: 'redondo', od: 22.23, wall: 1.5 },
+        { id: 'r-1', label: '1"', profile: 'redondo', od: 25.4, wall: 2 },
+        { id: 'r-114', label: '1 1/4"', profile: 'redondo', od: 31.75, wall: 2 },
+        { id: 'r-112', label: '1 1/2"', profile: 'redondo', od: 38.1, wall: 2 },
+        { id: 'r-2', label: '2"', profile: 'redondo', od: 50.8, wall: 2.5 }
+      ]
+    },
+    {
+      group: 'Tubo cuadrado',
+      items: [
+        { id: 'c-12', label: '1/2"', profile: 'cuadrado', width: 12.7, wall: 1.2 },
+        { id: 'c-34', label: '3/4"', profile: 'cuadrado', width: 19.05, wall: 1.5 },
+        { id: 'c-1', label: '1"', profile: 'cuadrado', width: 25.4, wall: 1.5 },
+        { id: 'c-114', label: '1 1/4"', profile: 'cuadrado', width: 31.75, wall: 2 },
+        { id: 'c-112', label: '1 1/2"', profile: 'cuadrado', width: 38.1, wall: 2 },
+        { id: 'c-2', label: '2"', profile: 'cuadrado', width: 50.8, wall: 2.5 }
+      ]
+    },
+    {
+      group: 'Tubo rectangular',
+      items: [
+        { id: 'x-4020', label: '40 × 20 mm', profile: 'rectangular', width: 40, height: 20, wall: 1.5 },
+        { id: 'x-5025', label: '50 × 25 mm', profile: 'rectangular', width: 50, height: 25, wall: 1.5 },
+        { id: 'x-6040', label: '60 × 40 mm', profile: 'rectangular', width: 60, height: 40, wall: 2 },
+        { id: 'x-8040', label: '80 × 40 mm', profile: 'rectangular', width: 80, height: 40, wall: 2 }
+      ]
+    }
+  ];
+
+  /*
+   * Dobladoras manuales de conduit. El «levantamiento permisible» es el take-up
+   * y es una propiedad de la máquina, no del tubo: cada modelo trae el suyo.
+   * Los valores son los del instructivo de Truper.
+   */
+  var BENDERS = [
+    {
+      id: 'dotu-50', label: 'Truper DOTU-50 · 1/2" delgado', code: '12845',
+      takeup: 125, fits: ['emt-12'],
+      handle: 'tubo estándar de 19 mm (3/4") × 900 mm (36")'
+    },
+    {
+      id: 'dotu-5075', label: 'Truper DOTU-5075 · 3/4" delgado o 1/2" grueso', code: '12846',
+      takeup: 150, fits: ['emt-34', 'pipe-12'],
+      handle: 'tubo estándar de 25 mm (1") × 1 050 mm (42")'
+    },
+    {
+      id: 'dotu-75100', label: 'Truper DOTU-75100 · 1" delgado o 3/4" grueso', code: '12847',
+      takeup: 200, fits: ['emt-1', 'pipe-34'],
+      handle: 'tubo estándar de 25 mm (1") × 1 050 mm (42")'
+    },
+    { id: 'otra', label: 'Otra dobladora manual', takeup: null, fits: [] }
+  ];
+
+  function benderById(id) {
+    for (var i = 0; i < BENDERS.length; i++) if (BENDERS[i].id === id) return BENDERS[i];
+    return null;
+  }
+
+  /* Qué dobladora manual corresponde a una medida de tubo, si es que hay alguna. */
+  function benderForTube(tubeId) {
+    for (var i = 0; i < BENDERS.length; i++) {
+      if (BENDERS[i].fits.indexOf(tubeId) !== -1) return BENDERS[i];
+    }
+    return null;
+  }
+
+  function tubeFromCatalog(id) {
+    for (var i = 0; i < TUBE_CATALOG.length; i++) {
+      var items = TUBE_CATALOG[i].items;
+      for (var j = 0; j < items.length; j++) {
+        if (items[j].id === id) return items[j];
+      }
+    }
+    return null;
+  }
+
+  /* Medida exterior del tubo en el plano del doblez: es la que manda para el
+     radio mínimo y para el voladizo de las esquinas. */
+  function outerInBendPlane(tube) {
+    if (tube.profile === 'redondo') return tube.od;
+    if (tube.profile === 'cuadrado') return tube.width;
+    return tube.bendFace === 'alto' ? tube.height : tube.width;
+  }
+
+  /*
+   * Cálculo completo de la pieza.
+   *
+   * input = {
+   *   legs:    [mm, ...]                 cotas al vértice, n+1 tramos
+   *   bends:   [{ angle, rotation, clr }]  n dobleces
+   *   tube:    { profile, od|width, height, wall, bendFace, material }
+   *   machine: { markRef, springback, arcCorrection, grip, minStraight }
+   *   bar:     mm de tubo disponible (0 = sin límite)
+   *   format:  opcional, mm → texto, para que los avisos salgan en la unidad
+   *            que el usuario tenga elegida en vez de en milímetros a secas
+   *   formatNumber: opcional, (valor, decimales) → texto
+   * }
+   */
+  function solve(input) {
+    var fmtL = input.format || function (mm) { return (Math.round(mm * 10) / 10) + ' mm'; };
+    var fmtN = input.formatNumber || function (v, d) { return v.toFixed(d); };
+    var legs = input.legs.slice();
+    var bends = input.bends.map(function (b) { return { angle: b.angle, rotation: b.rotation, clr: b.clr }; });
+    var tube = input.tube || {};
+    var mach = input.machine || {};
+    var corr = mach.arcCorrection || 0;
+    var outer = outerInBendPlane(tube) || 0;
+    var warnings = [];
+
+    /* --- marcas sobre el tubo estirado --- */
+    var cursor = 0;
+    var out = [];
+    var prevSetback = 0;
+
+    for (var i = 0; i < bends.length; i++) {
+      var m = bendMetrics(bends[i].clr, bends[i].angle, corr);
+      var straight = legs[i] - prevSetback - m.setback;
+      cursor += straight;
+
+      var start = cursor;
+      cursor += m.arc;
+
+      out.push({
+        n: i + 1,
+        angle: bends[i].angle,
+        rotation: bends[i].rotation,
+        clr: bends[i].clr,
+        setback: m.setback,
+        arc: m.arc,
+        deduction: m.deduction,
+        straightBefore: straight,
+        markStart: start,
+        markCenter: start + m.arc / 2,
+        markEnd: cursor,
+        overhang: cornerOverhang(outer, bends[i].angle),
+        overbend: overbend(bends[i].angle, mach.springback)
+      });
+      prevSetback = m.setback;
+    }
+
+    var tail = legs[legs.length - 1] - prevSetback;
+    var developed = cursor + tail;
+
+    /* --- referencia del dado y cotas desde los dos extremos --- */
+    var refKey = mach.markRef === 'centro' ? 'markCenter' : mach.markRef === 'fin' ? 'markEnd' : 'markStart';
+    var absRoll = 0;
+    out.forEach(function (b) {
+      b.dieMark = b[refKey];
+      b.fromHead = b.dieMark;
+      b.fromTail = developed - b.dieMark;
+      absRoll += b.rotation;
+      b.rollAbsolute = ((absRoll % 360) + 360) % 360;
+      b.clock = clock(b.rollAbsolute);
+      b.straightAfter = (out[b.n] ? out[b.n].straightBefore : tail);
+    });
+
+    /* --- geometría en el espacio --- */
+    var cl = centerline(legs, bends, corr);
+    var box = bounds(cl.points, outer);
+    var planar = bends.every(function (b) {
+      var r = ((b.rotation % 360) + 360) % 360;
+      return r < 0.5 || Math.abs(r - 180) < 0.5 || r > 359.5;
+    });
+
+    /* --- avisos de taller --- */
+    var minStraight = mach.minStraight != null ? mach.minStraight : outer * 1.5;
+    var grip = mach.grip != null ? mach.grip : outer * 2;
+
+    out.forEach(function (b, idx) {
+      if (b.straightBefore < -0.01 || b.straightAfter < -0.01) {
+        warnings.push({
+          level: 'error',
+          text: 'El doblez ' + b.n + ' se solapa con el tramo contiguo: las curvas no caben en la cota dada. ' +
+                'Alarga el tramo o baja el radio del dado.'
+        });
+      } else if (idx > 0 && b.straightBefore < minStraight) {
+        warnings.push({
+          level: 'warn',
+          text: 'Entre el doblez ' + (b.n - 1) + ' y el ' + b.n + ' quedan ' + fmtL(b.straightBefore) +
+                ' de recto, menos del mínimo recomendado (' + fmtL(minStraight) + '). ' +
+                'La mordaza puede no agarrar bien.'
+        });
+      }
+    });
+
+    // Si un tramo ya ha salido negativo, el error de solapamiento lo dice todo:
+    // añadir encima un aviso de agarre sólo sería ruido.
+    if (out.length) {
+      if (out[0].straightBefore >= 0 && out[0].straightBefore + out[0].arc < grip) {
+        warnings.push({
+          level: 'warn',
+          text: 'Antes del primer doblez sobran solo ' + fmtL(out[0].straightBefore) +
+                ' para la mordaza. Deja al menos ' + fmtL(grip) +
+                ' o dobla con material de más y recorta después.'
+        });
+      }
+      if (tail >= 0 && tail < grip) {
+        warnings.push({
+          level: 'warn',
+          text: 'Después del último doblez quedan ' + fmtL(tail) + '. ' +
+                'Con menos de ' + fmtL(grip) + ' el tubo puede no apoyar bien; ' +
+                'considera doblar ese extremo primero.'
+        });
+      }
+    }
+
+    if (outer > 0) {
+      var minClr = Math.min.apply(null, bends.map(function (b) { return b.clr; }).concat([Infinity]));
+      var ratio = minClr / outer;
+      var mat = MATERIALS[tube.material] || MATERIALS.acero;
+      if (isFinite(ratio) && ratio < mat.minRatio) {
+        warnings.push({
+          level: ratio < mat.minRatio * 0.75 ? 'error' : 'warn',
+          text: 'Radio cerrado: ' + fmtN(ratio, 2) + '×D frente a ' + fmtN(mat.minRatio, 1) +
+                '×D recomendado para ' + mat.label.toLowerCase() + '. Riesgo de aplastar o arrugar el tubo ' +
+                'si no usas mandril.'
+        });
+      }
+      if (tube.wall > 0) {
+        var dt = outer / tube.wall;
+        if (dt > 30) warnings.push({
+          level: 'warn',
+          text: 'Pared fina: relación D/espesor de ' + fmtN(dt, 0) + ':1. Por encima de 30:1 el tubo ' +
+                'tiende a colapsar sin mandril interior.'
+        });
+      }
+    }
+
+    if (input.bar > 0 && developed > input.bar) {
+      warnings.push({
+        level: 'error',
+        text: 'No alcanza el tubo: hacen falta ' + fmtL(developed) + ' y tienes ' +
+              fmtL(input.bar) + '.'
+      });
+    }
+
+    if (!planar) {
+      warnings.push({
+        level: 'info',
+        text: 'La pieza no es plana: hay dobleces girados respecto al plano anterior. ' +
+              'Respeta el giro indicado en cada paso o la pieza saldrá torcida.'
+      });
+    }
+
+    return {
+      developed: developed,
+      legs: legs,
+      tailStraight: tail,
+      headStraight: out.length ? out[0].straightBefore : legs[0],
+      bends: out,
+      totalDeduction: out.reduce(function (s, b) { return s + b.deduction; }, 0),
+      vertexTotal: legs.reduce(function (s, L) { return s + L; }, 0),
+      centerline: cl.points,
+      trace: cl.trace,
+      bounds: box,
+      planar: planar,
+      outer: outer,
+      warnings: warnings
+    };
+  }
+
+  /* ------------------------------------------------------------ plantillas -- */
+
+  /*
+   * Cada plantilla resuelve la geometría a partir de la medida que se quiere
+   * alcanzar y devuelve los tramos al vértice y los dobleces.
+   *
+   * `build(p, ctx)` recibe las medidas pedidas y el contexto del tubo y la
+   * máquina, `{ outer, clr }`, para las formas que se acotan sobre la pieza
+   * real y no entre vértices, como la altura de un stub.
+   */
+  var TEMPLATES = {
+    stub: {
+      label: 'Stub · pata de 90°',
+      hint: 'El doblez de toda la vida: una pata a 90° y el resto en el suelo. ' +
+            'La altura se mide desde el suelo hasta el extremo del tubo, como se acota en obra.',
+      fields: [
+        { key: 'height', label: 'Altura del stub', unit: 'len', def: 300 },
+        { key: 'run', label: 'Tramo en el suelo, hasta la esquina', unit: 'len', def: 400 },
+        { key: 'angle', label: 'Ángulo', unit: 'ang', def: 90 }
+      ],
+      build: function (p, ctx) {
+        // La altura va al extremo desde el suelo, y el eje del tubo tumbado
+        // corre a medio diámetro del suelo: esa mitad no es tramo, es tubo.
+        var outer = (ctx && ctx.outer) || 0;
+        return {
+          legs: [Math.max(p.height - outer / 2, 0), p.run],
+          bends: [{ angle: p.angle, rotation: 0 }],
+          note: 'La altura del stub se mide desde el suelo hasta el extremo del tubo.'
+        };
+      }
+    },
+
+    codo: {
+      label: 'Codo (1 doblez)',
+      hint: 'Dos tramos unidos por un doblez. Las cotas van a la esquina teórica.',
+      fields: [
+        { key: 'a', label: 'Tramo de entrada', unit: 'len', def: 300 },
+        { key: 'b', label: 'Tramo de salida', unit: 'len', def: 300 },
+        { key: 'angle', label: 'Ángulo del doblez', unit: 'ang', def: 90 }
+      ],
+      build: function (p) {
+        return { legs: [p.a, p.b], bends: [{ angle: p.angle, rotation: 0 }] };
+      }
+    },
+
+    salto: {
+      label: 'Salto / offset (2 dobleces)',
+      hint: 'Dos dobleces opuestos que desplazan el tubo y lo devuelven paralelo. ' +
+            'El tramo intermedio sale de dividir el salto entre el seno del ángulo.',
+      fields: [
+        { key: 'a', label: 'Tramo antes del salto', unit: 'len', def: 250 },
+        { key: 'h', label: 'Salto (desplazamiento)', unit: 'len', def: 100 },
+        { key: 'b', label: 'Tramo después del salto', unit: 'len', def: 250 },
+        { key: 'angle', label: 'Ángulo de cada doblez', unit: 'ang', def: 45 }
+      ],
+      build: function (p, ctx) {
+        var mult = offsetMultiplier(p.angle);
+        var mid = p.h * mult;
+        var fmt = (ctx && ctx.format) || function (mm) { return mm.toFixed(1) + ' mm'; };
+        var nf = (ctx && ctx.formatNumber) || function (v, d) { return v.toFixed(d); };
+        return {
+          legs: [p.a, mid, p.b],
+          bends: [{ angle: p.angle, rotation: 0 }, { angle: p.angle, rotation: 180 }],
+          note: 'Multiplicador ' + nf(mult, 2) + ' · entre marcas ' + fmt(mid) +
+                ' · merma ' + fmt(offsetShrink(p.h, p.angle)) + ', que hay que añadir al tramo siguiente.'
+        };
+      }
+    },
+
+    ensillado: {
+      label: 'Ensillado · triple doblez para librar un obstáculo',
+      hint: 'El método más común para pasar por encima de algo: un doblez de 45° al centro ' +
+            'y dos opuestos de 22,5°. La marca del centro va corrida hacia fuera la compensación, ' +
+            'porque el tubo se acorta al subir. Ojo: el doblez central se alinea por la ranura y ' +
+            'por el centro de la curva, mientras que los dos de los extremos van con la flecha.',
+      fields: [
+        { key: 'dist', label: 'Del último cople o caja al centro del obstáculo', unit: 'len', def: 750 },
+        { key: 'h', label: 'Altura del obstáculo', unit: 'len', def: 50 },
+        { key: 'b', label: 'Tramo que sigue después', unit: 'len', def: 400 }
+      ],
+      build: function (p, ctx) {
+        var lado = 22.5;
+        // Del centro a cada doblez opuesto: la misma regla del salto, con el
+        // ángulo de los extremos. Es la tabla de ensillado del manual.
+        var brazo = p.h * offsetMultiplier(lado);
+        var comp = offsetShrink(p.h, lado);
+        var fmt = (ctx && ctx.format) || function (mm) { return mm.toFixed(1) + ' mm'; };
+        return {
+          legs: [Math.max(p.dist + comp - brazo, 0), brazo, brazo, p.b],
+          // Cada giro es relativo al doblez anterior, así que para subir, bajar
+          // y volver a subir hay que voltear el plano en los dos últimos.
+          bends: [
+            { angle: lado, rotation: 0 },
+            { angle: 45, rotation: 180 },
+            { angle: lado, rotation: 180 }
+          ],
+          note: 'Centro a las marcas B y C: ' + fmt(brazo) +
+                ' · compensación para situar A: ' + fmt(comp) + ', que se corre hacia fuera.'
+        };
+      }
+    },
+
+    u: {
+      label: 'U / puente (2 dobleces)',
+      hint: 'Dos dobleces en el mismo sentido. El ancho se mide entre los ejes de las dos patas.',
+      fields: [
+        { key: 'h1', label: 'Pata 1', unit: 'len', def: 200 },
+        { key: 'w', label: 'Ancho entre patas', unit: 'len', def: 300 },
+        { key: 'h2', label: 'Pata 2', unit: 'len', def: 200 },
+        { key: 'angle', label: 'Ángulo de cada doblez', unit: 'ang', def: 90 }
+      ],
+      build: function (p) {
+        return {
+          legs: [p.h1, p.w, p.h2],
+          bends: [{ angle: p.angle, rotation: 0 }, { angle: p.angle, rotation: 0 }]
+        };
+      }
+    },
+
+    marco: {
+      label: 'Marco rectangular (4 dobleces)',
+      hint: 'Rectángulo abierto: los dos extremos quedan enfrentados para soldar o unir.',
+      fields: [
+        { key: 'a', label: 'Cola de entrada', unit: 'len', def: 120 },
+        { key: 'h', label: 'Alto del marco', unit: 'len', def: 400 },
+        { key: 'w', label: 'Ancho del marco', unit: 'len', def: 600 },
+        { key: 'b', label: 'Cola de salida', unit: 'len', def: 120 }
+      ],
+      build: function (p) {
+        return {
+          legs: [p.a, p.h, p.w, p.h, p.b],
+          bends: [0, 0, 0, 0].map(function () { return { angle: 90, rotation: 0 }; })
+        };
+      }
+    },
+
+    curva: {
+      label: 'Curva amplia segmentada',
+      hint: 'Aproxima un radio grande con varios dobleces iguales y pequeños. ' +
+            'El paso entre vértices es 2 · R · tan(θ/2).',
+      fields: [
+        { key: 'radius', label: 'Radio de la curva', unit: 'len', def: 1200 },
+        { key: 'total', label: 'Ángulo total a cubrir', unit: 'ang', def: 90 },
+        { key: 'count', label: 'Número de dobleces', unit: 'int', def: 6, min: 1, max: 24 },
+        { key: 'a', label: 'Cola en cada extremo', unit: 'len', def: 150 }
+      ],
+      build: function (p) {
+        var n = Math.max(1, Math.round(p.count));
+        var th = p.total / n;
+        var step = 2 * p.radius * Math.tan(th * D2R / 2);
+        var end = p.radius * Math.tan(th * D2R / 2) + p.a;
+        var legs = [end];
+        var bends = [];
+        for (var i = 0; i < n; i++) {
+          bends.push({ angle: th, rotation: 0 });
+          legs.push(i === n - 1 ? end : step);
+        }
+        return {
+          legs: legs, bends: bends,
+          note: n + ' dobleces de ' + th.toFixed(2) + '°, paso entre vértices ' + step.toFixed(1) + ' mm.'
+        };
+      }
+    },
+
+    zigzag: {
+      label: 'Zigzag / serpentín',
+      hint: 'Dobleces alternos a un lado y a otro, todos del mismo ángulo.',
+      fields: [
+        { key: 'a', label: 'Cola en cada extremo', unit: 'len', def: 150 },
+        { key: 'step', label: 'Tramo entre dobleces', unit: 'len', def: 200 },
+        { key: 'count', label: 'Número de dobleces', unit: 'int', def: 4, min: 2, max: 20 },
+        { key: 'angle', label: 'Ángulo de cada doblez', unit: 'ang', def: 45 }
+      ],
+      build: function (p) {
+        var n = Math.max(2, Math.round(p.count));
+        var legs = [p.a], bends = [];
+        for (var i = 0; i < n; i++) {
+          bends.push({ angle: p.angle, rotation: i === 0 ? 0 : 180 });
+          legs.push(i === n - 1 ? p.a : p.step);
+        }
+        return { legs: legs, bends: bends };
+      }
+    },
+
+    espiral: {
+      label: 'Escalón en 3D (2 dobleces girados)',
+      hint: 'Dos dobleces en planos distintos. Es el caso donde el giro del tubo ' +
+            'entre dobleces cambia por completo la pieza.',
+      fields: [
+        { key: 'a', label: 'Tramo de entrada', unit: 'len', def: 250 },
+        { key: 'm', label: 'Tramo intermedio', unit: 'len', def: 200 },
+        { key: 'b', label: 'Tramo de salida', unit: 'len', def: 250 },
+        { key: 'angle', label: 'Ángulo de cada doblez', unit: 'ang', def: 90 },
+        { key: 'roll', label: 'Giro del segundo doblez', unit: 'ang', def: 90, min: 0, max: 359 }
+      ],
+      build: function (p) {
+        return {
+          legs: [p.a, p.m, p.b],
+          bends: [{ angle: p.angle, rotation: 0 }, { angle: p.angle, rotation: p.roll }]
+        };
+      }
+    }
+  };
+
+  return {
+    D2R: D2R, R2D: R2D, V: V,
+    MATERIALS: MATERIALS,
+    TEMPLATES: TEMPLATES,
+    TUBE_CATALOG: TUBE_CATALOG,
+    BENDERS: BENDERS,
+    tubeFromCatalog: tubeFromCatalog,
+    benderById: benderById,
+    benderForTube: benderForTube,
+    bendMetrics: bendMetrics,
+    cornerOverhang: cornerOverhang,
+    overbend: overbend,
+    takeupToClr: takeupToClr,
+    clrToTakeup: clrToTakeup,
+    offsetMultiplier: offsetMultiplier,
+    offsetShrink: offsetShrink,
+    tangentToVertex: tangentToVertex,
+    vertexToTangent: vertexToTangent,
+    trace: trace,
+    centerline: centerline,
+    bounds: bounds,
+    clock: clock,
+    outerInBendPlane: outerInBendPlane,
+    solve: solve
+  };
+});
+
+</script>
+<script>
+/*
+ * Dobla Tubos — dibujos en SVG.
+ *
+ * Todo se genera a la anchura real del contenedor, de modo que un texto de 13 px
+ * mide 13 px tanto en el móvil como en la pantalla grande: nada de escalar un
+ * lienzo fijo y dejar las cotas ilegibles.
+ */
+(function (root, factory) {
+  var api = factory(root.DT);
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  else root.DTDraw = api;
+})(typeof self !== 'undefined' ? self : this, function (DT) {
+  'use strict';
+
+  var COS30 = Math.cos(Math.PI / 6);
+  var SIN30 = Math.sin(Math.PI / 6);
+
+  var PROJ = {
+    frontal: function (p) { return [p[0], -p[2]]; },
+    superior: function (p) { return [p[0], -p[1]]; },
+    iso: function (p) { return [(p[0] - p[1]) * COS30, (p[0] + p[1]) * SIN30 - p[2]]; }
+  };
+
+  var VIEW_HINT = {
+    frontal: 'de frente, el primer doblez sube',
+    superior: 'desde arriba',
+    iso: 'en perspectiva isométrica'
+  };
+
+  function esc(s) {
+    return String(s).replace(/[&<>"]/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+    });
+  }
+
+  function el(tag, attrs, inner) {
+    var s = '<' + tag;
+    for (var k in attrs) {
+      if (attrs[k] === null || attrs[k] === undefined) continue;
+      s += ' ' + k + '="' + esc(attrs[k]) + '"';
+    }
+    return inner === undefined ? s + '/>' : s + '>' + inner + '</' + tag + '>';
+  }
+
+  function text(x, y, str, cls, anchor) {
+    return el('text', {
+      x: r2(x), y: r2(y), class: cls || 'dwg-text',
+      'text-anchor': anchor || 'middle', 'dominant-baseline': 'middle'
+    }, esc(str));
+  }
+
+  function r2(v) { return Math.round(v * 100) / 100; }
+
+  function path(points) {
+    return points.map(function (p, i) {
+      return (i ? 'L' : 'M') + r2(p[0]) + ' ' + r2(p[1]);
+    }).join(' ');
+  }
+
+  /*
+   * Encaja una nube de puntos 2D en un lienzo de como mucho la anchura dada.
+   * El lienzo se recorta a lo que ocupa el dibujo, así que una pieza alta y
+   * estrecha no deja media tarjeta en blanco.
+   */
+  function fit(points, width, pad, maxHeight) {
+    var minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    points.forEach(function (p) {
+      if (p[0] < minX) minX = p[0];
+      if (p[0] > maxX) maxX = p[0];
+      if (p[1] < minY) minY = p[1];
+      if (p[1] > maxY) maxY = p[1];
+    });
+    var w = Math.max(maxX - minX, 1e-6);
+    var h = Math.max(maxY - minY, 1e-6);
+    var scale = Math.min(
+      Math.max(width - 2 * pad, 40) / w,
+      Math.max(maxHeight - 2 * pad, 40) / h
+    );
+    var outW = Math.min(width, w * scale + 2 * pad);
+    var outH = h * scale + 2 * pad;
+    var offX = (outW - w * scale) / 2 - minX * scale;
+    var offY = (outH - h * scale) / 2 - minY * scale;
+    return {
+      width: outW, height: outH, scale: scale,
+      map: function (p) { return [p[0] * scale + offX, p[1] * scale + offY]; }
+    };
+  }
+
+  function sub(a, b) { return [a[0] - b[0], a[1] - b[1]]; }
+  function norm2(a) {
+    var n = Math.hypot(a[0], a[1]);
+    return n < 1e-9 ? [0, 0] : [a[0] / n, a[1] / n];
+  }
+
+  /*
+   * Colocador de cotas: apunta a una posición y, si ya hay algo escrito ahí,
+   * se aparta hacia fuera hasta encontrar hueco. Sin esto las cotas se pisan
+   * en cuanto la pieza tiene tramos cortos, que es justo cuando más se miran.
+   */
+  function Labeller(w, h) {
+    this.boxes = [];
+    this.w = w;
+    this.h = h;
+  }
+
+  Labeller.prototype.reserve = function (x, y, w, h) {
+    this.boxes.push({ x1: x - w / 2, x2: x + w / 2, y1: y - h / 2, y2: y + h / 2 });
+  };
+
+  Labeller.prototype.free = function (box) {
+    return !this.boxes.some(function (b) {
+      return !(box.x2 < b.x1 || b.x2 < box.x1 || box.y2 < b.y1 || b.y2 < box.y1);
+    });
+  };
+
+  Labeller.prototype.put = function (x, y, nx, ny, str, cls) {
+    var w = str.length * 7.4 + 8, h = 17;
+    var best = null;
+    for (var k = 0; k < 7; k++) {
+      var px = Math.min(this.w - w / 2 - 2, Math.max(w / 2 + 2, x + nx * k * 16));
+      var py = Math.min(this.h - h / 2 - 2, Math.max(h / 2 + 2, y + ny * k * 16));
+      var box = { x1: px - w / 2, x2: px + w / 2, y1: py - h / 2, y2: py + h / 2 };
+      if (!best) best = { px: px, py: py, box: box };
+      if (this.free(box)) { best = { px: px, py: py, box: box }; break; }
+    }
+    this.boxes.push(best.box);
+    return text(best.px, best.py, str, cls);
+  };
+
+  /* ------------------------------------------------------------ la pieza --- */
+
+  /*
+   * Dibuja la pieza proyectada, con el eje real del tubo, la polilínea de
+   * vértices en trazo discontinuo y las cotas de cada tramo.
+   */
+  function piece(res, opts) {
+    var o = opts || {};
+    var width = Math.max(280, Math.round(o.width || 640));
+    var proj = PROJ[o.view] || PROJ.frontal;
+    var fmt = o.fmt || function (v) { return Math.round(v) + ''; };
+
+    var axis = res.centerline.map(proj);
+    var verts = res.trace.vertices.map(proj);
+    var f = fit(axis.concat(verts), width, 54, Math.max(250, Math.min(430, width * 0.75)));
+    width = f.width;
+
+    var A = axis.map(f.map);
+    var Vp = verts.map(f.map);
+
+    var cx = 0, cy = 0;
+    Vp.forEach(function (p) { cx += p[0]; cy += p[1]; });
+    cx /= Vp.length; cy /= Vp.length;
+
+    var body = Math.max(5, Math.min(38, (res.outer || 25) * f.scale));
+    var g = '';
+
+    // Polilínea de vértices: las esquinas teóricas de las que salen las cotas.
+    g += el('path', { d: path(Vp), class: 'dwg-ghost' });
+
+    // El tubo: un trazo grueso del grosor real y el eje encima.
+    g += el('path', {
+      d: path(A), fill: 'none', stroke: 'var(--accent)', 'stroke-opacity': .22,
+      'stroke-width': r2(body), 'stroke-linecap': 'round', 'stroke-linejoin': 'round'
+    });
+    g += el('path', { d: path(A), class: 'dwg-line', 'stroke-width': 2.6 });
+
+    var lab = new Labeller(width, f.height);
+
+    // En isométrica dos tramos pueden cruzarse en pantalla estando a distinta
+    // profundidad, así que hace falta un triedro para leer hacia dónde va cada uno.
+    if (o.view === 'iso') {
+      var ox = 30, oy = f.height - 32, s = 20;
+      lab.reserve(ox, oy, 84, 84);
+      [[[COS30, SIN30], 'X'], [[-COS30, SIN30], 'Y'], [[0, -1], 'Z']].forEach(function (a) {
+        var d = a[0];
+        g += el('line', {
+          x1: r2(ox), y1: r2(oy), x2: r2(ox + d[0] * s), y2: r2(oy + d[1] * s),
+          class: 'dwg-axis'
+        });
+        g += text(ox + d[0] * (s + 9), oy + d[1] * (s + 9), a[1], 'dwg-text');
+      });
+    }
+
+    // Extremos: A es el que entra en la máquina, B el otro. Se reservan primero
+    // para que las cotas sepan esquivarlos.
+    var ends = '';
+    [[A[0], 'A'], [A[A.length - 1], 'B']].forEach(function (pair) {
+      var p = pair[0];
+      if (!p) return;
+      lab.reserve(p[0], p[1], 26, 26);
+      ends += el('circle', { cx: r2(p[0]), cy: r2(p[1]), r: 11, fill: 'var(--surface)', stroke: 'var(--text)', 'stroke-width': 1.6 });
+      ends += text(p[0], p[1], pair[1], 'dwg-label');
+    });
+
+    // Ángulo y giro en cada vértice.
+    res.bends.forEach(function (b, i) {
+      var v = Vp[i + 1];
+      if (!v) return;
+      var n = norm2(sub(v, [cx, cy]));
+      if (!n[0] && !n[1]) n = [0, -1];
+      var label = Math.round(b.angle * 10) / 10 + '°';
+      if (b.rotation) label += ' · giro ' + Math.round(b.rotation) + '°';
+      g += lab.put(v[0] + n[0] * (body / 2 + 16), v[1] + n[1] * (body / 2 + 16), n[0], n[1], label, 'dwg-text strong');
+    });
+
+    // Cotas de cada tramo, apartadas hacia fuera de la pieza.
+    res.legs.forEach(function (L, i) {
+      var a = Vp[i], b = Vp[i + 1];
+      if (!a || !b) return;
+      var d = sub(b, a);
+      if (Math.hypot(d[0], d[1]) < 26) return;   // el tramo se ve de canto
+      var mid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+      var n = norm2([-d[1], d[0]]);
+      var away = (mid[0] - cx) * n[0] + (mid[1] - cy) * n[1];
+      if (away < 0) n = [-n[0], -n[1]];
+      var off = body / 2 + 14;
+      g += lab.put(mid[0] + n[0] * off, mid[1] + n[1] * off, n[0], n[1], fmt(L), 'dwg-text');
+    });
+
+    g += ends;
+
+    return el('svg', {
+      viewBox: '0 0 ' + r2(width) + ' ' + r2(f.height),
+      width: r2(width), height: r2(f.height),
+      role: 'img',
+      'aria-label': 'Vista ' + (o.view || 'frontal') + ' de la pieza doblada, ' + VIEW_HINT[o.view || 'frontal']
+    }, g);
+  }
+
+  /* ------------------------------------------------- tira de trazado ------- */
+
+  /*
+   * El tubo estirado tal y como llega al banco, con todas las marcas. Es el
+   * dibujo que se copia sobre el tubo antes de meterlo en la máquina.
+   */
+  function strip(res, opts) {
+    var o = opts || {};
+    var width = Math.max(280, Math.round(o.width || 640));
+    var fmt = o.fmt || function (v) { return Math.round(v) + ''; };
+    var padL = 26, padR = 26;
+    var x0 = padL, x1 = width - padR;
+    var span = Math.max(x1 - x0, 10);
+    var L = res.developed || 1;
+    var at = function (mm) { return x0 + span * (mm / L); };
+
+    var barY = 74, barH = 26;
+    var height = 132;
+    var g = '';
+
+    g += el('rect', {
+      x: r2(x0), y: barY, width: r2(span), height: barH, rx: barH / 2,
+      fill: 'var(--surface)', stroke: 'var(--border-strong)', 'stroke-width': 1.4
+    });
+
+    // Zona de cada curva sobre el tubo estirado.
+    res.bends.forEach(function (b) {
+      var a = at(b.markStart), c = at(b.markEnd);
+      g += el('rect', {
+        x: r2(a), y: barY, width: r2(Math.max(c - a, 1.5)), height: barH,
+        fill: 'var(--accent)', 'fill-opacity': .3
+      });
+      g += el('line', { x1: r2(at(b.dieMark)), y1: barY - 22, x2: r2(at(b.dieMark)), y2: barY + barH + 6, class: 'dwg-mark' });
+    });
+
+    // Cotas de las marcas, alternando altura para que no se pisen.
+    res.bends.forEach(function (b, i) {
+      var x = at(b.dieMark);
+      var y = i % 2 ? 20 : 44;
+      g += el('line', { x1: r2(x), y1: r2(y + 8), x2: r2(x), y2: barY - 22, class: 'dwg-dim' });
+      g += text(x, y, fmt(b.dieMark), 'dwg-text strong');
+      g += text(x, y - 15, 'doblez ' + b.n, 'dwg-text');
+    });
+
+    g += text(x0, barY + barH + 20, 'A', 'dwg-label', 'start');
+    g += text(x1, barY + barH + 20, 'B', 'dwg-label', 'end');
+    g += text((x0 + x1) / 2, barY + barH + 20, 'tubo cortado: ' + fmt(res.developed), 'dwg-text strong');
+
+    return el('svg', {
+      viewBox: '0 0 ' + width + ' ' + height,
+      width: width, height: height, role: 'img',
+      'aria-label': 'Tubo estirado con las marcas de cada doblez medidas desde el extremo A'
+    }, g);
+  }
+
+  /* ------------------------------------------------------------- reloj ----- */
+
+  /*
+   * Dónde tiene que quedar la raya de referencia del tubo, mirándolo desde el
+   * extremo que entra por la boca, con el doblez saliendo hacia las 12.
+   */
+  function dial(absolute, relative) {
+    var size = 92, c = size / 2, r = 31;
+    var g = '';
+
+    g += el('circle', { cx: c, cy: c, r: r, class: 'dial-face' });
+
+    for (var h = 0; h < 12; h++) {
+      var a = h * Math.PI / 6;
+      var long = h % 3 === 0;
+      var r1 = r - (long ? 7 : 4);
+      g += el('line', {
+        x1: r2(c + Math.sin(a) * r1), y1: r2(c - Math.cos(a) * r1),
+        x2: r2(c + Math.sin(a) * (r - 1)), y2: r2(c - Math.cos(a) * (r - 1)),
+        class: 'dial-tick'
+      });
+    }
+
+    g += el('circle', { cx: c, cy: c, r: 17, class: 'dial-tube' });
+
+    // El doblez sale siempre hacia las 12: es la boca de la máquina.
+    g += el('path', { d: 'M' + c + ' 1 l6 8 h-12 z', class: 'dial-arrow' });
+
+    var ang = absolute * Math.PI / 180;
+    g += el('line', {
+      x1: r2(c), y1: r2(c),
+      x2: r2(c + Math.sin(ang) * (r - 3)), y2: r2(c - Math.cos(ang) * (r - 3)),
+      class: 'dial-ref'
+    });
+    g += el('circle', { cx: c, cy: c, r: 3, fill: 'var(--text)' });
+
+    // Arco del giro respecto al doblez anterior.
+    if (Math.abs(relative) > 0.01) {
+      var from = (absolute - relative) * Math.PI / 180;
+      var rr = r + 5;
+      var large = Math.abs(relative) % 360 > 180 ? 1 : 0;
+      var sweep = relative > 0 ? 1 : 0;
+      g += el('path', {
+        d: 'M' + r2(c + Math.sin(from) * rr) + ' ' + r2(c - Math.cos(from) * rr) +
+           ' A' + rr + ' ' + rr + ' 0 ' + large + ' ' + sweep + ' ' +
+           r2(c + Math.sin(ang) * rr) + ' ' + r2(c - Math.cos(ang) * rr),
+        fill: 'none', stroke: 'var(--accent)', 'stroke-width': 1.6, 'stroke-dasharray': '3 3'
+      });
+    }
+
+    return el('svg', {
+      viewBox: '0 0 ' + size + ' ' + size, width: size, height: size, role: 'img',
+      'aria-label': 'La raya de referencia del tubo debe quedar a las ' + DT.clock(absolute).text
+    }, g);
+  }
+
+  return { piece: piece, strip: strip, dial: dial, VIEW_HINT: VIEW_HINT };
+});
+
+</script>
+<script>
+/*
+ * Dobla Tubos — interfaz.
+ *
+ * Guarda todas las medidas en milímetros y sólo convierte al pintar y al leer
+ * los campos, para que cambiar de unidades nunca arrastre errores de redondeo.
+ */
+(function () {
+  'use strict';
+
+  var $ = function (sel, ctx) { return (ctx || document).querySelector(sel); };
+  var $$ = function (sel, ctx) { return Array.prototype.slice.call((ctx || document).querySelectorAll(sel)); };
+
+  var UNITS = {
+    cm: { factor: 10, decimals: 2, label: 'cm' },
+    in: { factor: 25.4, decimals: 3, label: 'pulg' }
+  };
+
+  var STORE = 'doblatubos.estado.v1';
+  var THEME = 'doblatubos.tema';
+
+  /* ---------------------------------------------------------------- estado */
+
+  function defaults() {
+    return {
+      units: 'cm',
+      tubeId: 'r-1',
+      tube: { profile: 'redondo', od: 25.4, width: 40, height: 20, wall: 2, bendFace: 'ancho', material: 'acero' },
+      benderType: 'dado',
+      benderModel: 'dotu-75100',
+      // clrAuto y takeupAuto: mientras no se toquen a mano, siguen al tubo.
+      machine: {
+        clr: 76.2, clrAuto: true,
+        takeup: 203.2, takeupAuto: true,
+        markRef: 'inicio', springback: 3, arcCorrection: 0, grip: null, minStraight: null
+      },
+      bar: 6000,
+      mode: 'plantilla',
+      template: 'codo',
+      params: {},
+      cote: 'vertice',
+      legs: [300, 400],
+      bends: [{ angle: 90, rotation: 0, clr: null }],
+      view: 'frontal'
+    };
+  }
+
+  var state = defaults();
+
+  function templateParams(name) {
+    var t = DT.TEMPLATES[name];
+    var p = {};
+    t.fields.forEach(function (f) { p[f.key] = f.def; });
+    return p;
+  }
+
+  /* ------------------------------------------------------------- unidades */
+
+  function u() { return UNITS[state.units]; }
+  function toMm(v) { return v * u().factor; }
+  function toDisp(mm) { return mm / u().factor; }
+
+  function nf(value, decimals) {
+    return value.toLocaleString('es-ES', {
+      minimumFractionDigits: decimals, maximumFractionDigits: decimals
+    });
+  }
+
+  /* Longitud formateada en la unidad activa. En pulgadas añade la fracción de
+     dieciseisavo más cercana, que es como se trabaja en el banco. */
+  function fmtLen(mm, withUnit) {
+    var uu = u();
+    var v = mm / uu.factor;
+    var s = nf(v, uu.decimals);
+    if (withUnit !== false) s += ' ' + uu.label;
+    if (state.units === 'in' && isFinite(v)) {
+      var sign = v < 0 ? '−' : '';
+      var sixteenths = Math.round(Math.abs(v) * 16);
+      var whole = Math.floor(sixteenths / 16);
+      var rest = sixteenths % 16;
+      var den = 16;
+      while (rest && rest % 2 === 0) { rest /= 2; den /= 2; }
+      s += ' (' + sign + (whole || !rest ? whole : '') + (rest ? (whole ? ' ' : '') + rest + '/' + den : '') + '")';
+    }
+    return s;
+  }
+
+  function fmtAngle(deg) { return nf(deg, deg % 1 ? 1 : 0) + '°'; }
+
+  function num(v, fallback) {
+    var n = parseFloat(v);
+    return isFinite(n) ? n : fallback;
+  }
+
+  /* ------------------------------------------------------- pieza a resolver */
+
+  function activeClr(b) {
+    return b.clr != null && b.clr > 0 ? b.clr : state.machine.clr;
+  }
+
+  /* Construye la lista de tramos y dobleces que se le pasa al cálculo. */
+  function buildPiece() {
+    var legs, bends, note = '';
+
+    if (state.mode === 'plantilla') {
+      var t = DT.TEMPLATES[state.template];
+      var params = {};
+      t.fields.forEach(function (f) {
+        var v = state.params[f.key];
+        params[f.key] = v == null ? f.def : v;
+      });
+      var built = t.build(params, {
+        outer: DT.outerInBendPlane(state.tube) || 0,
+        clr: state.machine.clr,
+        format: function (mm) { return fmtLen(mm); },
+        formatNumber: function (v, d) { return nf(v, d); }
+      });
+      legs = built.legs.slice();
+      bends = built.bends.map(function (b) {
+        return { angle: b.angle, rotation: b.rotation, clr: state.machine.clr };
+      });
+      note = built.note || '';
+    } else {
+      bends = state.bends.map(function (b) {
+        return { angle: b.angle, rotation: b.rotation, clr: activeClr(b) };
+      });
+      legs = state.legs.slice(0, bends.length + 1);
+      while (legs.length < bends.length + 1) legs.push(200);
+      if (state.cote === 'tangente') {
+        legs = DT.tangentToVertex(legs, bends, state.machine.arcCorrection);
+        note = 'Cotas introducidas a la tangente y convertidas a vértice para el cálculo.';
+      }
+    }
+
+    return {
+      legs: legs,
+      bends: bends,
+      tube: state.tube,
+      machine: state.machine,
+      bar: state.bar,
+      note: note,
+      // Para que los avisos salgan en la unidad elegida y no siempre en mm.
+      format: function (mm) { return fmtLen(mm); },
+      formatNumber: function (v, d) { return nf(v, d); }
+    };
+  }
+
+  /* ------------------------------------------------------- campos del form */
+
+  function syncUnitTags() {
+    $$('[data-unit]').forEach(function (n) {
+      if (!n.hasAttribute('data-unit') || n.textContent.trim() === '%') return;
+      n.textContent = u().label;
+    });
+  }
+
+  function setSeg(id, value) {
+    $$('#' + id + ' button').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(b.dataset.v === value));
+    });
+  }
+
+  function onSeg(id, handler) {
+    var box = document.getElementById(id);
+    if (!box) return;
+    box.addEventListener('click', function (ev) {
+      var btn = ev.target.closest('button[data-v]');
+      if (!btn) return;
+      handler(btn.dataset.v);
+    });
+  }
+
+  /*
+   * Aplica una medida del catálogo al tubo. El radio del dado sigue al tubo
+   * mientras nadie lo haya tocado a mano.
+   */
+  function applyCatalogTube(id) {
+    state.tubeId = id;
+    var t = DT.tubeFromCatalog(id);
+    if (t) {
+      state.tube.profile = t.profile;
+      if (t.od) state.tube.od = t.od;
+      if (t.width) state.tube.width = t.width;
+      if (t.height) state.tube.height = t.height;
+      state.tube.wall = t.wall;
+
+      // El conduit se dobla con dobladora manual y el resto con dado, así que
+      // el tipo de máquina sigue a la medida elegida. Se puede cambiar a mano.
+      var maquina = DT.benderForTube(id);
+      state.benderType = (maquina || t.takeup) ? 'conduit' : 'dado';
+      if (maquina) {
+        state.benderModel = maquina.id;
+        if (state.machine.takeupAuto) state.machine.takeup = maquina.takeup;
+      } else if (t.takeup && state.machine.takeupAuto) {
+        state.benderModel = 'otra';
+        state.machine.takeup = t.takeup;
+      }
+    }
+    syncAutoClr();
+  }
+
+  /*
+   * El radio es siempre lo que usa el cálculo. En una dobladora manual de
+   * conduit no se conoce el radio sino el take-up, así que ahí el radio se
+   * deriva de él y no de los 3 diámetros.
+   */
+  function syncAutoClr() {
+    var outer = DT.outerInBendPlane(state.tube) || 25.4;
+    if (state.benderType === 'conduit') {
+      state.machine.clr = Math.max(DT.takeupToClr(state.machine.takeup, outer), 0.1);
+    } else if (state.machine.clrAuto) {
+      state.machine.clr = outer * 3;
+    }
+  }
+
+  /* Resumen de la medida elegida, en la unidad activa. */
+  function tubeSpecText() {
+    var t = state.tube;
+    var partes = [];
+    if (t.profile === 'redondo') partes.push('diámetro exterior ' + fmtLen(t.od));
+    else if (t.profile === 'cuadrado') partes.push('lado ' + fmtLen(t.width));
+    else partes.push(fmtLen(t.width, false) + ' × ' + fmtLen(t.height));
+    partes.push('pared ' + fmtLen(t.wall));
+    if (state.benderType === 'conduit') {
+      partes.push('take-up ' + fmtLen(state.machine.takeup));
+      partes.push('radio ' + fmtLen(state.machine.clr));
+    } else {
+      partes.push('radio del dado ' + fmtLen(state.machine.clr) +
+        (state.machine.clrAuto ? ' (3 diámetros)' : ''));
+    }
+    return partes.join(' · ');
+  }
+
+  function fillForm() {
+    $('#units').value = state.units;
+    syncUnitTags();
+
+    $('#tubeSize').value = state.tubeId;
+    $('#tubeCustom').hidden = state.tubeId !== 'otra';
+    $('#tubeSpec').textContent = tubeSpecText();
+
+    setSeg('perfil', state.tube.profile);
+    var redondo = state.tube.profile === 'redondo';
+    var rect = state.tube.profile === 'rectangular';
+    $('#f-od').hidden = !redondo;
+    $('#f-width').hidden = redondo;
+    $('#f-height').hidden = !rect;
+    $('#f-face').hidden = !rect;
+
+    $('#od').value = round(toDisp(state.tube.od));
+    $('#width').value = round(toDisp(state.tube.width));
+    $('#height').value = round(toDisp(state.tube.height));
+    $('#wall').value = round(toDisp(state.tube.wall));
+    $('#bendFace').value = state.tube.bendFace;
+    $('#material').value = state.tube.material;
+    $('#bar').value = round(toDisp(state.bar));
+
+    var conduit = state.benderType === 'conduit';
+    setSeg('bender', state.benderType);
+    $('#f-takeup').hidden = !conduit;
+    $('#f-benderModel').hidden = !conduit;
+    $('#benderModel').value = state.benderModel;
+    var maq = DT.benderById(state.benderModel);
+    $('#benderSpec').textContent = maq && maq.takeup
+      ? 'Código ' + maq.code + ' · levantamiento permisible ' + fmtLen(maq.takeup) +
+        ' · maneral: ' + maq.handle
+      : 'Escribe abajo el levantamiento permisible que traiga tu máquina.';
+    // En la manual la flecha marca siempre el arranque del doblez: no hay
+    // nada que elegir, así que se quita la pregunta en vez de dejarla mintiendo.
+    $('#f-markRef').hidden = conduit;
+    $('#takeup').value = round(toDisp(state.machine.takeup));
+    $('#clrHint').textContent = conduit
+      ? 'Sale del take-up menos medio diámetro de tubo. Si lo cambias aquí, el take-up se ajusta solo.'
+      : 'Si tu dado viene marcado por el radio del canal, súmale medio diámetro de tubo. ' +
+        'Por defecto se toman 3 diámetros.';
+
+    $('#clr').value = round(toDisp(state.machine.clr));
+    $('#markRef').value = state.machine.markRef;
+    $('#springback').value = state.machine.springback;
+    $('#arcCorrection').value = state.machine.arcCorrection;
+
+    var outer = DT.outerInBendPlane(state.tube) || 25;
+    $('#grip').value = state.machine.grip == null ? '' : round(toDisp(state.machine.grip));
+    $('#grip').placeholder = 'auto · ' + round(toDisp(outer * 2));
+    $('#minStraight').value = state.machine.minStraight == null ? '' : round(toDisp(state.machine.minStraight));
+    $('#minStraight').placeholder = 'auto · ' + round(toDisp(outer * 1.5));
+
+    setSeg('modo', state.mode);
+
+    // Si manda la secuencia manual, se avisa arriba y se despliega sola: si no,
+    // se editan las medidas de la forma y no cambia nada, sin saber por qué.
+    var manual = state.mode === 'manual';
+    $('#shapeNote').textContent = manual ? 'ahora manda la secuencia doblez a doblez' : '';
+    if (manual) $('#panelManual').closest('details').open = true;
+
+    $('#template').value = state.template;
+    $('#templateHint').textContent = DT.TEMPLATES[state.template].hint;
+
+    setSeg('cota', state.cote);
+    $('#cotaHint').textContent = state.cote === 'vertice'
+      ? 'A la esquina teórica donde se cortan los ejes de los dos tramos, como en la mayoría de planos.'
+      : 'El tramo recto real entre el fin de una curva y el inicio de la siguiente, que es lo que mide la cinta sobre la pieza.';
+
+    setSeg('vista', state.view);
+    renderClrChips();
+    renderTemplateFields();
+    if (state.mode === 'manual') renderSequence();
+  }
+
+  function round(v) { return Math.round(v * 1000) / 1000; }
+
+  function renderClrChips() {
+    var outer = DT.outerInBendPlane(state.tube) || 25.4;
+    var box = $('#clrChips');
+    box.innerHTML = '';
+    [2, 3, 4, 6].forEach(function (k) {
+      var mm = outer * k;
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'chip';
+      b.textContent = k + '×D · ' + fmtLen(mm);
+      b.addEventListener('click', function () {
+        state.machine.clrAuto = false;
+        state.machine.clr = mm;
+        $('#clr').value = round(toDisp(mm));
+        commit();
+      });
+      box.appendChild(b);
+    });
+  }
+
+  function renderTemplateFields() {
+    var t = DT.TEMPLATES[state.template];
+    var box = $('#templateFields');
+    box.innerHTML = '';
+
+    t.fields.forEach(function (f) {
+      var wrap = document.createElement('div');
+      wrap.className = 'field';
+
+      var value = state.params[f.key];
+      if (value == null) value = f.def;
+
+      var shown = f.unit === 'len' ? round(toDisp(value)) : value;
+      var tag = f.unit === 'len' ? u().label : f.unit === 'ang' ? '°' : '';
+
+      var id = 'tpl-' + f.key;
+      wrap.innerHTML =
+        '<label for="' + id + '">' + f.label +
+        (tag ? ' <span class="unit-tag">' + tag + '</span>' : '') + '</label>' +
+        '<input type="number" id="' + id + '" step="any" inputmode="decimal">';
+
+      var input = wrap.querySelector('input');
+      input.value = shown;
+      if (f.min != null) input.min = f.min;
+      if (f.max != null) input.max = f.max;
+
+      input.addEventListener('input', function () {
+        var v = num(input.value, f.def);
+        if (f.unit === 'ang') v = Math.min(f.max != null ? f.max : 179, Math.max(f.min != null ? f.min : 0.5, v));
+        if (f.unit === 'int') v = Math.max(f.min || 1, Math.round(v));
+        state.params[f.key] = f.unit === 'len' ? toMm(v) : v;
+        commit();
+      });
+
+      box.appendChild(wrap);
+    });
+  }
+
+  /* -------------------------------------------------- editor doblez a doblez */
+
+  function legField(i) {
+    var wrap = document.createElement('div');
+    wrap.className = 'seq-item';
+    var label = i === 0 ? 'Tramo de entrada' : (i === state.legs.length - 1 ? 'Tramo de salida' : 'Tramo ' + (i + 1));
+    wrap.innerHTML =
+      '<div class="seq-title"><span class="tag">—</span>' + label + '</div>' +
+      '<div class="seq-grid"><div class="field">' +
+      '<label for="leg-' + i + '">Longitud <span class="unit-tag">' + u().label + '</span></label>' +
+      '<input type="number" id="leg-' + i + '" step="any" inputmode="decimal"></div></div>';
+    var input = wrap.querySelector('input');
+    input.value = round(toDisp(state.legs[i]));
+    input.addEventListener('input', function () {
+      state.legs[i] = toMm(num(input.value, 0));
+      commit();
+    });
+    return wrap;
+  }
+
+  function bendField(i) {
+    var b = state.bends[i];
+    var wrap = document.createElement('div');
+    wrap.className = 'seq-item is-bend';
+    wrap.innerHTML =
+      '<div class="seq-title"><span class="tag">' + (i + 1) + '</span>Doblez ' + (i + 1) +
+      '<button type="button" class="del" aria-label="Quitar el doblez ' + (i + 1) + '">×</button></div>' +
+      '<div class="seq-grid">' +
+      '<div class="field"><label for="ang-' + i + '">Ángulo <span class="unit-tag">°</span></label>' +
+      '<input type="number" id="ang-' + i + '" step="any" min="0.5" max="179" inputmode="decimal"></div>' +
+      '<div class="field"><label for="rot-' + i + '">Giro del tubo <span class="unit-tag">°</span></label>' +
+      '<input type="number" id="rot-' + i + '" step="any" inputmode="decimal"' + (i === 0 ? ' disabled' : '') + '></div>' +
+      '<div class="field"><label for="clr-' + i + '">Radio propio <span class="unit-tag">' + u().label + '</span></label>' +
+      '<input type="number" id="clr-' + i + '" step="any" inputmode="decimal"></div>' +
+      '</div>' +
+      '<div class="chips" data-quick></div>' +
+      (i === 0 ? '<span class="hint">El primer doblez fija la referencia: los giros de los demás se miden respecto a él.</span>' : '');
+
+    var ang = wrap.querySelector('#ang-' + i);
+    ang.value = b.angle;
+    ang.addEventListener('input', function () {
+      state.bends[i].angle = Math.min(179, Math.max(0.5, num(ang.value, 90)));
+      commit();
+    });
+
+    var rot = wrap.querySelector('#rot-' + i);
+    rot.value = i === 0 ? 0 : b.rotation;
+    rot.addEventListener('input', function () {
+      state.bends[i].rotation = num(rot.value, 0);
+      commit();
+    });
+
+    var clr = wrap.querySelector('#clr-' + i);
+    clr.value = b.clr == null ? '' : round(toDisp(b.clr));
+    clr.placeholder = 'dado · ' + round(toDisp(state.machine.clr));
+    clr.addEventListener('input', function () {
+      var v = num(clr.value, null);
+      state.bends[i].clr = v && v > 0 ? toMm(v) : null;
+      commit();
+    });
+
+    var quick = wrap.querySelector('[data-quick]');
+    [45, 90, 30, 60, 22.5].forEach(function (a) {
+      var c = document.createElement('button');
+      c.type = 'button';
+      c.className = 'chip';
+      c.textContent = a + '°';
+      c.addEventListener('click', function () {
+        state.bends[i].angle = a;
+        commit();
+        renderSequence();
+      });
+      quick.appendChild(c);
+    });
+
+    wrap.querySelector('.del').addEventListener('click', function () {
+      state.bends.splice(i, 1);
+      state.legs.splice(i + 1, 1);
+      if (state.bends[0]) state.bends[0].rotation = 0;
+      commit();
+      renderSequence();
+    });
+
+    return wrap;
+  }
+
+  function renderSequence() {
+    var box = $('#seq');
+    box.innerHTML = '';
+    for (var i = 0; i < state.legs.length; i++) {
+      box.appendChild(legField(i));
+      if (i < state.bends.length) box.appendChild(bendField(i));
+    }
+  }
+
+  /* ------------------------------------------------------------- resultados */
+
+  function paint() {
+    var input = buildPiece();
+    var res = DT.solve(input);
+    var uu = u();
+
+    /* --- titular --- */
+    $('#outCut').innerHTML = nf(res.developed / uu.factor, uu.decimals) +
+      '<small>' + uu.label + '</small>';
+
+    var sub = [];
+    if (res.bends.length) {
+      sub.push(res.bends.length + (res.bends.length === 1 ? ' doblez' : ' dobleces'));
+      sub.push('deducción total ' + fmtLen(res.totalDeduction));
+    } else {
+      sub.push('tubo recto, sin dobleces');
+    }
+    if (state.bar > 0) {
+      var resto = state.bar - res.developed;
+      sub.push(resto >= 0 ? 'sobran ' + fmtLen(resto) + ' de la barra' : 'faltan ' + fmtLen(-resto));
+    }
+    if (input.note) sub.push(input.note);
+    $('#outCutSub').textContent = sub.join(' · ');
+
+    /* --- cifras --- */
+    var env = res.bounds.size;
+    var stats = [
+      ['Suma de cotas', fmtLen(res.vertexTotal)],
+      ['Envolvente', fmtLen(env[0], false) + ' × ' + fmtLen(env[1], false) + ' × ' + fmtLen(env[2], false) + ' ' + uu.label],
+      ['Antes del 1.er doblez', res.bends.length ? fmtLen(res.headStraight) : '—'],
+      ['Tras el último', res.bends.length ? fmtLen(res.tailStraight) : '—']
+    ];
+    $('#outStats').innerHTML = stats.map(function (s) {
+      return '<div class="stat"><div class="k">' + s[0] + '</div><div class="v">' + s[1] + '</div></div>';
+    }).join('');
+
+    /* --- avisos --- */
+    var notes = res.warnings.slice();
+    if (res.bends.length && res.headStraight < res.tailStraight * 0.5) {
+      notes.push({
+        level: 'info',
+        text: 'Al extremo A le queda poco tubo antes del primer doblez. Si tu máquina lo permite, ' +
+              'te resultará más cómodo empezar por el extremo B: la tabla te da las marcas desde los dos lados.'
+      });
+    }
+    $('#outNotesWrap').hidden = notes.length === 0;
+    $('#outNotes').innerHTML = notes.map(function (w) {
+      return '<div class="note ' + w.level + '"><span class="dot"></span><span>' + escapeHtml(w.text) + '</span></div>';
+    }).join('');
+
+    /* --- dibujos --- */
+    drawAll(res);
+
+    /* --- tabla --- */
+    var tbody = $('#outTable tbody');
+    tbody.innerHTML = res.bends.map(function (b) {
+      return '<tr>' +
+        '<td class="key">' + b.n + '</td>' +
+        '<td class="num">' + fmtAngle(b.angle) + '</td>' +
+        '<td class="num">' + fmtLen(b.clr, false) + '</td>' +
+        '<td class="num">' + fmtLen(b.setback, false) + '</td>' +
+        '<td class="num">' + fmtLen(b.arc, false) + '</td>' +
+        '<td class="num">' + fmtLen(b.deduction, false) + '</td>' +
+        '<td class="num">' + fmtLen(b.fromHead, false) + '</td>' +
+        '<td class="num">' + fmtLen(b.fromTail, false) + '</td>' +
+        '</tr>';
+    }).join('') || '<tr><td colspan="8">Sin dobleces: el tubo va recto.</td></tr>';
+
+    /* --- pasos --- */
+    renderSteps(res);
+
+    /* --- notas de cabecera --- */
+    $('#viewNote').textContent = DTDraw.VIEW_HINT[state.view] +
+      (res.planar ? '' : ' · pieza en tres dimensiones');
+    $('#stepsNote').textContent = res.bends.length
+      ? 'del extremo A al B · marca todo antes de doblar'
+      : '';
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"]/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+    });
+  }
+
+  var lastRes = null;
+
+  function drawAll(res) {
+    lastRes = res;
+    var f = function (mm) { return fmtLen(mm, false); };
+    var box = $('#viewBox');
+    var strip = $('#stripBox');
+    var w = Math.max(280, box.clientWidth || 640);
+    box.innerHTML = DTDraw.piece(res, { view: state.view, width: w, fmt: f });
+    strip.innerHTML = DTDraw.strip(res, { width: Math.max(280, strip.clientWidth || w), fmt: f });
+  }
+
+  /* ------------------------------------------------------------ los pasos -- */
+
+  function renderSteps(res) {
+    var box = $('#outSteps');
+    if (!res.bends.length) {
+      box.innerHTML = '<p class="hint">Añade algún doblez y aquí aparecerán los pasos en orden.</p>';
+      return;
+    }
+
+    var outer = res.outer;
+    var conduit = state.benderType === 'conduit';
+    var refLabel = { inicio: 'el inicio del doblez', centro: 'el centro del doblez', fin: 'el fin del doblez' }[state.machine.markRef];
+
+    var html = res.bends.map(function (b, i) {
+      var pasos = [];
+
+      pasos.push('Marca el tubo a <b>' + fmtLen(b.fromHead) + '</b> del extremo A. ' +
+        'Comprueba la marca desde el otro lado: deben salir <b>' + fmtLen(b.fromTail) + '</b> desde B.');
+
+      if (conduit) {
+        pasos.push('Apoya el tubo en el suelo y monta la dobladora encima con el mango hacia arriba, ' +
+          'de modo que el <b>extremo A quede del lado del gancho</b> y el resto del tubo hacia ti. ' +
+          'Haz coincidir la <b>flecha</b> del zapato con la marca.');
+      } else {
+        pasos.push('Mete el extremo A por la boca de la dobladora hasta que la marca coincida con ' +
+          'la referencia del dado, que en tu máquina es <b>' + refLabel + '</b>.');
+      }
+
+      if (i === 0) {
+        pasos.push('Coloca la raya de referencia del tubo <b>hacia arriba</b>, en las 12, ' +
+          (conduit
+            ? 'que es hacia donde va a subir la pata. Los demás dobleces se miden desde esta posición.'
+            : 'con la boca del dado abierta hacia ese mismo lado: es hacia donde va a salir el doblez. ' +
+              'Los demás dobleces se miden desde esta posición.'));
+      } else if (Math.abs(b.rotation) < 0.01) {
+        pasos.push('<b>No gires el tubo</b>: este doblez va en el mismo plano y el mismo sentido que el anterior. ' +
+          'La raya sigue en las 12.');
+      } else {
+        var sentido = b.rotation > 0 ? 'en sentido horario' : 'en sentido antihorario';
+        pasos.push('Gira el tubo <b>' + fmtAngle(Math.abs(b.rotation)) + ' ' + sentido + '</b> respecto al doblez ' +
+          'anterior, mirándolo desde el extremo A. La raya de referencia queda a las <b>' + b.clock.text +
+          '</b> y el doblez sigue saliendo hacia las 12.');
+      }
+
+      pasos.push(conduit
+        ? 'Pisa el estribo con firmeza para que el tubo no se corra y tira del mango hacia ti ' +
+          'hasta llegar a <b>' + fmtAngle(b.overbend) + '</b>' +
+          (b.overbend > b.angle ? ', para que al soltar se quede en ' + fmtAngle(b.angle) + '.' : '.')
+        : 'Sujeta con la mordaza y dobla hasta <b>' + fmtAngle(b.overbend) + '</b> ' +
+          (b.overbend > b.angle
+            ? 'para que al soltar se quede en ' + fmtAngle(b.angle) + '.'
+            : 'y comprueba el ángulo al soltar.'));
+
+      pasos.push('Al soltar, la curva ocupa <b>' + fmtLen(b.arc) + '</b> de tubo, ' +
+        'entre la marca de ' + fmtLen(b.markStart, false) + ' y la de ' + fmtLen(b.markEnd, false) + ' desde A. ' +
+        'La esquina exterior sobresale <b>' + fmtLen(b.overhang) + '</b> del vértice teórico.');
+
+      var avisos = '';
+      if (i > 0 && b.straightBefore < outer * 3) {
+        avisos += '<div class="note warn"><span class="dot"></span><span>El doblez ' + i +
+          ' queda a sólo ' + escapeHtml(fmtLen(b.straightBefore)) + ' de la boca. Comprueba antes de apretar ' +
+          'que la parte ya doblada no choca con la máquina.</span></div>';
+      }
+
+      var badges = [
+        ['Retroceso ' + fmtLen(b.setback, false), false],
+        ['Arco ' + fmtLen(b.arc, false), false],
+        ['Deducción ' + fmtLen(b.deduction, false), false],
+        ['Radio ' + fmtLen(b.clr, false), false],
+        ['Raya a las ' + b.clock.text, true]
+      ];
+
+      return '<article class="step">' +
+        '<div class="step-dial">' + DTDraw.dial(b.rollAbsolute, i === 0 ? 0 : b.rotation) +
+        '<span class="cap">raya a las ' + b.clock.text + '</span></div>' +
+        '<div class="step-main">' +
+        '<div class="step-h"><span class="n">Paso ' + (i + 1) + '</span>' +
+        '<h4>Doblez de ' + fmtAngle(b.angle) + '</h4></div>' +
+        '<ol>' + pasos.map(function (p) { return '<li>' + p + '</li>'; }).join('') + '</ol>' +
+        (avisos ? '<div class="notes">' + avisos + '</div>' : '') +
+        '<div class="badges">' + badges.map(function (x) {
+          return '<span class="badge' + (x[1] ? ' hot' : '') + '">' + escapeHtml(x[0]) + '</span>';
+        }).join('') + '</div>' +
+        '</div></article>';
+    }).join('');
+
+    var previo = '<article class="step"><div class="step-dial"></div><div class="step-main">' +
+      '<div class="step-h"><span class="n">Antes de empezar</span><h4>Corta y traza</h4></div>' +
+      '<ol>' +
+      '<li>Corta el tubo a <b>' + fmtLen(res.developed) + '</b>.</li>' +
+      '<li>Traza una <b>raya recta a lo largo de todo el tubo</b> con regla. ' +
+      'Es la referencia de todos los giros: sin ella la pieza sale torcida y no hay forma de comprobarlo.</li>' +
+      '<li>Llama <b>A</b> a un extremo y <b>B</b> al otro, y márcalos. Todas las cotas de la tabla ' +
+      'salen de ahí.</li>' +
+      '<li>Pasa al tubo <b>todas</b> las marcas de una vez, antes de doblar nada: después de la ' +
+      'primera curva la cinta ya no corre recta.</li>' +
+      '</ol></div></article>';
+
+    box.innerHTML = previo + html;
+  }
+
+  /* ---------------------------------------------------- guardar y compartir */
+
+  function encodeState() {
+    var json = JSON.stringify(state);
+    var bytes = new TextEncoder().encode(json);
+    var bin = '';
+    bytes.forEach(function (b) { bin += String.fromCharCode(b); });
+    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+
+  function decodeState(str) {
+    var b64 = str.replace(/-/g, '+').replace(/_/g, '/');
+    while (b64.length % 4) b64 += '=';
+    var bin = atob(b64);
+    var bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return JSON.parse(new TextDecoder().decode(bytes));
+  }
+
+  /* Lo que depende del tubo y se recalcula solo tras cualquier cambio. */
+  function refreshDerived() {
+    syncAutoClr();
+
+    var clr = document.getElementById('clr');
+    // No se pisa ningún campo mientras lo están escribiendo.
+    var clrSigue = state.machine.clrAuto || state.benderType === 'conduit';
+    if (clr && clrSigue && document.activeElement !== clr) {
+      clr.value = round(toDisp(state.machine.clr));
+    }
+
+    var takeup = document.getElementById('takeup');
+    if (takeup && state.machine.takeupAuto && document.activeElement !== takeup) {
+      takeup.value = round(toDisp(state.machine.takeup));
+    }
+
+    var spec = document.getElementById('tubeSpec');
+    if (spec) spec.textContent = tubeSpecText();
+
+    var outer = DT.outerInBendPlane(state.tube) || 25.4;
+    var grip = document.getElementById('grip');
+    var minStraight = document.getElementById('minStraight');
+    if (grip) grip.placeholder = 'auto · ' + round(toDisp(outer * 2));
+    if (minStraight) minStraight.placeholder = 'auto · ' + round(toDisp(outer * 1.5));
+
+    renderClrChips();
+  }
+
+  /* Un fallo al pintar tampoco debe dejar la página muerta y sin explicación. */
+  function paintSafe() {
+    try {
+      paint();
+    } catch (err) {
+      showBootError(err);
+      if (window.console && console.error) console.error('Dobla Tubos falló al calcular:', err);
+    }
+  }
+
+  function commit() {
+    refreshDerived();
+    try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) { /* modo privado */ }
+    paintSafe();
+  }
+
+  function restore() {
+    var loaded = null;
+
+    if (location.hash.length > 2) {
+      try { loaded = decodeState(location.hash.slice(1)); } catch (e) { loaded = null; }
+    }
+    if (!loaded) {
+      try { loaded = JSON.parse(localStorage.getItem(STORE) || 'null'); } catch (e) { loaded = null; }
+    }
+    if (!loaded) return;
+
+    var base = defaults();
+    state = Object.assign(base, loaded, {
+      tube: Object.assign(base.tube, loaded.tube || {}),
+      machine: Object.assign(base.machine, loaded.machine || {})
+    });
+    if (!DT.TEMPLATES[state.template]) state.template = 'codo';
+    if (!Array.isArray(state.legs) || !state.legs.length) state.legs = base.legs;
+    if (!Array.isArray(state.bends)) state.bends = base.bends;
+    // Los milímetros se retiraron: lo guardado antes en mm pasa a centímetros.
+    if (!UNITS[state.units]) state.units = 'cm';
+    if (state.tubeId !== 'otra' && !DT.tubeFromCatalog(state.tubeId)) state.tubeId = 'otra';
+    if (!DT.benderById(state.benderModel)) state.benderModel = 'otra';
+  }
+
+  /* -------------------------------------------------------------- arranque */
+
+  function bindNumber(id, read, write) {
+    var input = document.getElementById(id);
+    input.addEventListener('input', function () {
+      write(num(input.value, read()));
+      commit();
+    });
+  }
+
+  function init() {
+    /* materiales */
+    $('#material').innerHTML = Object.keys(DT.MATERIALS).map(function (k) {
+      return '<option value="' + k + '">' + DT.MATERIALS[k].label + '</option>';
+    }).join('');
+
+    /* plantillas */
+    $('#template').innerHTML = Object.keys(DT.TEMPLATES).map(function (k) {
+      return '<option value="' + k + '">' + DT.TEMPLATES[k].label + '</option>';
+    }).join('');
+
+    /* modelos de dobladora manual */
+    $('#benderModel').innerHTML = DT.BENDERS.map(function (b) {
+      return '<option value="' + b.id + '">' + b.label + '</option>';
+    }).join('');
+
+    /* medidas comerciales de tubo */
+    $('#tubeSize').innerHTML = DT.TUBE_CATALOG.map(function (g) {
+      return '<optgroup label="' + g.group + '">' + g.items.map(function (it) {
+        return '<option value="' + it.id + '">' + it.label + '</option>';
+      }).join('') + '</optgroup>';
+    }).join('') + '<option value="otra">Otra medida…</option>';
+
+    restore();
+    if (!Object.keys(state.params).length) state.params = templateParams(state.template);
+
+    /* tema */
+    var savedTheme = null;
+    try { savedTheme = localStorage.getItem(THEME); } catch (e) { /* nada */ }
+    var dark = savedTheme ? savedTheme === 'dark'
+      : window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+
+    $('#themeBtn').addEventListener('click', function () {
+      var next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+      document.documentElement.dataset.theme = next;
+      try { localStorage.setItem(THEME, next); } catch (e) { /* nada */ }
+    });
+
+    /* unidades */
+    $('#units').addEventListener('change', function () {
+      state.units = $('#units').value;
+      fillForm();
+      commit();
+    });
+
+    /* tubo */
+    $('#tubeSize').addEventListener('change', function () {
+      if (this.value === 'otra') state.tubeId = 'otra';
+      else applyCatalogTube(this.value);
+      fillForm();
+      commit();
+    });
+
+    onSeg('perfil', function (v) {
+      state.tube.profile = v;
+      fillForm();
+      commit();
+    });
+    bindNumber('od', function () { return toDisp(state.tube.od); }, function (v) { state.tube.od = toMm(v); });
+    bindNumber('width', function () { return toDisp(state.tube.width); }, function (v) { state.tube.width = toMm(v); });
+    bindNumber('height', function () { return toDisp(state.tube.height); }, function (v) { state.tube.height = toMm(v); });
+    bindNumber('wall', function () { return toDisp(state.tube.wall); }, function (v) { state.tube.wall = toMm(v); });
+    bindNumber('bar', function () { return toDisp(state.bar); }, function (v) { state.bar = toMm(v); });
+    $('#bendFace').addEventListener('change', function () { state.tube.bendFace = this.value; commit(); });
+    $('#material').addEventListener('change', function () {
+      state.tube.material = this.value;
+      state.machine.springback = DT.MATERIALS[this.value].springback;
+      $('#springback').value = state.machine.springback;
+      commit();
+    });
+
+    /* dobladora */
+    onSeg('bender', function (v) {
+      state.benderType = v;
+      // La flecha de una manual marca el arranque del doblez, sin alternativa.
+      if (v === 'conduit') state.machine.markRef = 'inicio';
+      fillForm();
+      commit();
+    });
+
+    $('#benderModel').addEventListener('change', function () {
+      state.benderModel = this.value;
+      var m = DT.benderById(this.value);
+      // «Otra» no trae take-up: se conserva el que hubiera para que lo editen.
+      if (m && m.takeup) {
+        state.machine.takeup = m.takeup;
+        state.machine.takeupAuto = true;
+      }
+      fillForm();
+      commit();
+    });
+
+    bindNumber('takeup', function () { return toDisp(state.machine.takeup); }, function (v) {
+      state.machine.takeupAuto = false;
+      state.machine.takeup = toMm(Math.max(0.1, v));
+    });
+
+    bindNumber('clr', function () { return toDisp(state.machine.clr); }, function (v) {
+      state.machine.clrAuto = false;
+      state.machine.clr = toMm(Math.max(0.1, v));
+      // En la manual el take-up es lo que se lee en la máquina: si se toca el
+      // radio, se recalcula para que los dos números sigan contando lo mismo.
+      if (state.benderType === 'conduit') {
+        state.machine.takeupAuto = false;
+        state.machine.takeup = DT.clrToTakeup(state.machine.clr, DT.outerInBendPlane(state.tube) || 0);
+      }
+    });
+    bindNumber('springback', function () { return state.machine.springback; }, function (v) { state.machine.springback = v; });
+    bindNumber('arcCorrection', function () { return state.machine.arcCorrection; }, function (v) { state.machine.arcCorrection = v; });
+    $('#markRef').addEventListener('change', function () { state.machine.markRef = this.value; commit(); });
+    ['grip', 'minStraight'].forEach(function (key) {
+      document.getElementById(key).addEventListener('input', function () {
+        var v = parseFloat(this.value);
+        state.machine[key] = isFinite(v) && v >= 0 ? toMm(v) : null;
+        commit();
+      });
+    });
+
+    /* forma */
+    onSeg('modo', function (v) {
+      state.mode = v;
+      fillForm();
+      commit();
+    });
+    $('#template').addEventListener('change', function () {
+      state.template = this.value;
+      state.params = templateParams(state.template);
+      fillForm();
+      commit();
+    });
+    onSeg('cota', function (v) {
+      // Al cambiar de referencia se convierten las cotas para que la pieza
+      // siga siendo la misma en vez de deformarse.
+      var bends = state.bends.map(function (b) {
+        return { angle: b.angle, rotation: b.rotation, clr: activeClr(b) };
+      });
+      state.legs = v === 'tangente'
+        ? DT.vertexToTangent(state.legs, bends, state.machine.arcCorrection)
+        : DT.tangentToVertex(state.legs, bends, state.machine.arcCorrection);
+      state.cote = v;
+      fillForm();
+      commit();
+    });
+
+    $('#addBend').addEventListener('click', function () {
+      state.bends.push({ angle: 90, rotation: 0, clr: null });
+      state.legs.push(200);
+      renderSequence();
+      commit();
+    });
+
+    $('#fromTemplate').addEventListener('click', function () {
+      var t = DT.TEMPLATES[state.template];
+      var params = {};
+      t.fields.forEach(function (f) {
+        params[f.key] = state.params[f.key] == null ? f.def : state.params[f.key];
+      });
+      var built = t.build(params, {
+        outer: DT.outerInBendPlane(state.tube) || 0,
+        clr: state.machine.clr,
+        format: function (mm) { return fmtLen(mm); },
+        formatNumber: function (v, d) { return nf(v, d); }
+      });
+      state.legs = built.legs.slice();
+      state.bends = built.bends.map(function (b) {
+        return { angle: b.angle, rotation: b.rotation, clr: null };
+      });
+      state.cote = 'vertice';
+      state.mode = 'manual';
+      fillForm();
+      commit();
+    });
+
+    /* vistas */
+    onSeg('vista', function (v) {
+      state.view = v;
+      setSeg('vista', v);
+      if (lastRes) drawAll(lastRes);
+      $('#viewNote').textContent = DTDraw.VIEW_HINT[v] + (lastRes && !lastRes.planar ? ' · pieza en tres dimensiones' : '');
+      commit();
+    });
+
+    /* acciones */
+    $('#printBtn').addEventListener('click', function () { window.print(); });
+
+    $('#shareBtn').addEventListener('click', function () {
+      var url = location.origin + location.pathname + '#' + encodeState();
+      history.replaceState(null, '', '#' + encodeState());
+      var label = $('#shareLabel');
+      var done = function (ok) {
+        label.textContent = ok ? 'Enlace copiado' : 'Enlace en la barra';
+        setTimeout(function () { label.textContent = 'Copiar enlace'; }, 2200);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(function () { done(true); }, function () { done(false); });
+      } else {
+        done(false);
+      }
+    });
+
+    $('#resetBtn').addEventListener('click', function () {
+      state = defaults();
+      state.params = templateParams(state.template);
+      history.replaceState(null, '', location.pathname);
+      try { localStorage.removeItem(STORE); } catch (e) { /* nada */ }
+      fillForm();
+      commit();
+    });
+
+    /* los dibujos se generan a la anchura real, así que hay que rehacerlos */
+    var timer = null;
+    window.addEventListener('resize', function () {
+      clearTimeout(timer);
+      timer = setTimeout(function () { if (lastRes) drawAll(lastRes); }, 150);
+    });
+
+    fillForm();
+    paintSafe();
+  }
+
+  /*
+   * Si el arranque se rompe, lo peor que se puede hacer es dejar la página
+   * muerta y en silencio. La causa más común es que el navegador tenga en
+   * caché el JS de una versión anterior y lo sirva con este HTML, así que se
+   * ofrece recargar sin caché y, si eso no basta, borrar lo guardado.
+   */
+  function showBootError(err) {
+    var detalle = err && (err.message || err);
+    // El aviso y sus botones los monta el script embebido en el HTML, que
+    // sobrevive aunque este archivo venga de una versión anterior en caché.
+    if (typeof window.__dtBootError === 'function') {
+      window.__dtBootError(detalle);
+      return;
+    }
+    var box = document.getElementById('bootError');
+    if (box) box.hidden = false;
+  }
+
+  function arrancar() {
+    try {
+      init();
+    } catch (err) {
+      showBootError(err);
+      if (window.console && console.error) console.error('Dobla Tubos no arrancó:', err);
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', arrancar);
+  } else {
+    arrancar();
+  }
+})();
+
+</script>
+</body>
+</html>
